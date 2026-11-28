@@ -40,3 +40,7 @@ Deno.test("нераспознанный запрос даёт type = null", () =
 Deno.test("коляска даёт WHEELCHAIR_ACCESS", () => {
   assertEquals(parseByRules("вход с коляской").attributes.includes("WHEELCHAIR_ACCESS"), true);
 });
+
+Deno.test("«в 500 м» даёт радиус 500", () => {
+  assertEquals(parseByRules("туалет в 500 м").radius_m, 500);
+});
