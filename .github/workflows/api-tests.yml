@@ -33,22 +33,6 @@ jobs:
           if [ -z "$HOST" ]; then echo "SUPABASE_HOST пустой или не задан"; exit 1; fi
           if [ -z "$ANON" ]; then echo "ANON_KEY пустой или не задан"; exit 1; fi
 
-      - name: Diagnose anon signup
-        env:
-          HOST: ${{ secrets.SUPABASE_HOST }}
-          ANON: ${{ secrets.ANON_KEY }}
-        run: |
-          echo "ANON length: ${#ANON}"
-          if printf '%s' "$ANON" | grep -q '[[:space:]]'; then echo "ANON содержит пробел или перенос строки"; fi
-          case "$ANON" in
-            eyJ*) echo "ANON формат: JWT (legacy anon)";;
-            sb_publishable_*) echo "ANON формат: publishable";;
-            *) echo "ANON формат: неизвестный";;
-          esac
-          code=$(curl -s -o /tmp/signup.json -w "%{http_code}" -X POST "$HOST/auth/v1/signup" \
-            -H "apikey: $ANON" -H "Content-Type: application/json" -d '{}')
-          echo "signup без Authorization: HTTP $code"
-          if [ "$code" != "200" ]; then cat /tmp/signup.json; echo; fi
       - name: Run Postman collection
         run: |
           newman run server/postman/collection.json \
