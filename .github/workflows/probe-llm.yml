@@ -18,9 +18,23 @@ jobs:
 
       - name: Build CA bundle
         run: |
-          cat /etc/ssl/certs/ca-certificates.crt \
-              server/certs/Russian_Trusted_Root_CA.cer \
-              server/certs/Russian_Trusted_Sub_CA.cer > /tmp/ca-bundle.pem
+          cp /etc/ssl/certs/ca-certificates.crt /tmp/ca-bundle.pem
+          echo >> /tmp/ca-bundle.pem
+          for f in server/certs/Russian_Trusted_Root_CA.cer server/certs/Russian_Trusted_Sub_CA.cer; do
+            echo "== $f"
+            if [ ! -s "$f" ]; then echo "файл пустой или не найден"; exit 1; fi
+            echo "первая строка: $(head -n 1 "$f" | tr -d '\r' | cut -c1-40)"
+            echo "строк BEGIN CERTIFICATE: $(grep -c 'BEGIN CERTIFICATE' "$f" || true)"
+            if grep -q 'BEGIN CERTIFICATE' "$f"; then
+              tr -d '\r' < "$f" > /tmp/part.pem
+            else
+              echo "формат не PEM, пробую DER"
+              openssl x509 -inform DER -in "$f" -out /tmp/part.pem
+            fi
+            openssl x509 -in /tmp/part.pem -noout -subject
+            cat /tmp/part.pem >> /tmp/ca-bundle.pem
+            echo >> /tmp/ca-bundle.pem
+          done
           echo "bundle lines: $(wc -l < /tmp/ca-bundle.pem)"
 
       - name: OAuth token
