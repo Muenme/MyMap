@@ -81,6 +81,7 @@
           "request": {
             "method": "POST",
             "header": [
+              { "key": "apikey", "value": "{{anon}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
@@ -111,6 +112,7 @@
           "request": {
             "method": "POST",
             "header": [
+              { "key": "apikey", "value": "{{anon}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
