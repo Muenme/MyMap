@@ -1,4 +1,5 @@
 name: api-tests
+
 on:
   push:
     branches: [main]
@@ -15,24 +16,34 @@ jobs:
       - run: deno test server/test
 
   newman:
-      runs-on: ubuntu-latest
-      needs: unit
-      steps:
-        - uses: actions/checkout@v5
-        - uses: actions/setup-node@v4
-          with:
-            node-version: 20
-        - run: npm i -g newman
-        - name: Run Postman collection
-          run: >
-            newman run server/postman/collection.json
-            -e server/postman/ci.postman_environment.json
-            --env-var "base=${{ secrets.SUPABASE_HOST }}"
-            --env-var "anon=${{ secrets.ANON_KEY }}"
-            --reporters cli,junit
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i -g newman
+
+      - name: Check secrets
+        env:
+          HOST: ${{ secrets.SUPABASE_HOST }}
+          ANON: ${{ secrets.ANON_KEY }}
+        run: |
+          if [ -z "$HOST" ]; then echo "SUPABASE_HOST пустой или не задан"; exit 1; fi
+          if [ -z "$ANON" ]; then echo "ANON_KEY пустой или не задан"; exit 1; fi
+
+      - name: Run Postman collection
+        run: |
+          newman run server/postman/collection.json \
+            -e server/postman/ci.postman_environment.json \
+            --env-var "host=${{ secrets.SUPABASE_HOST }}" \
+            --env-var "anon=${{ secrets.ANON_KEY }}" \
+            --reporters cli,junit \
             --reporter-junit-export newman-results.xml
-        - uses: actions/upload-artifact@v4
-          if: always()
-          with:
-            name: newman-results
-            path: newman-results.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: newman-results
+          path: newman-results.xml
