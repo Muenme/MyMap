@@ -4,9 +4,30 @@ import type { Context } from "npm:hono@4";
 import { getGigaToken, askGiga, type ChatMessage } from "./gigachat.ts";
 import { parseLlmJson, validateLlmResult } from "./llm_validate.ts";
 import { parseByRules, TYPE_VALUES, ATTR_VALUES, type Parsed } from "./parse.ts";
+import { logEvent, safeReason } from "./logger.ts";
 
 // Функция вызывается по адресу /functions/v1/api/..., поэтому префикс «/api»
-const app = new Hono().basePath("/api");
+type Env = { Variables: { requestId: string } };
+
+const app = new Hono<Env>();
+
+// Каждому запросу выдаём request_id, пишем одну строку request на выходе
+app.use("*", async (c, next) => {
+  const started = Date.now();
+  const requestId = `req_${crypto.randomUUID().slice(0, 8)}`;
+  c.set("requestId", requestId);
+  c.header("X-Request-Id", requestId);
+
+  await next();
+
+  logEvent("request", {
+    request_id: requestId,
+    method: c.req.method,
+    path: c.req.path,
+    status: c.res.status,
+    ms: Date.now() - started,
+  });
+});
 
 app.use("*", async (c, next) => {
   const t = Date.now();
@@ -20,16 +41,34 @@ const PROFILES = ["DEFAULT", "WITH_STROLLER", "WITH_DOG", "ELDERLY", "DISABLED"]
 
 //общие функции
 
-function apiError(c: Context, status: number, code: string, message: string, details?: unknown) {
+function apiError(
+  c: Context<Env>,
+  status: number,
+  code: string,
+  message: string,
+  details: Record<string, unknown> | null = null,
+) {
+  const requestId = c.get("requestId") ?? "req_unknown";
+
+  // Все ошибки авторизации проходят через эту функцию, поэтому логируем здесь один раз
+  if (code.startsWith("AUTH_")) {
+    logEvent("auth_failed", {
+      request_id: requestId,
+      code,
+      status,
+      path: c.req.path,
+    });
+  }
+
   return c.json({
     error: {
       code,
       message,
-      details: details ?? null,
-      request_id: `req_${crypto.randomUUID().slice(0, 8)}`,
+      details,
+      request_id: requestId,
       timestamp: new Date().toISOString(),
     },
-  }, status);
+  }, status as any);
 }
 
 // Клиент от имени пользователя: действует RLS
@@ -172,30 +211,39 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 
 // Возвращает результат LLM или null. Никогда не бросает исключение наружу.
 async function askLlm(text: string, userId: string): Promise<LlmOutcome> {
-  // 1. Лимит: учитываем вызов до обращения к GigaChat
+  const started = Date.now();
+  const done = (
+    outcome: string,
+    parsed: Parsed | null,
+    limited: boolean,
+    reason?: string,
+  ): LlmOutcome => {
+    logEvent("llm_call", {
+      outcome,
+      ms: Date.now() - started,
+      text_len: text.length,
+      reason: reason ?? null,
+    });
+    return { parsed, limited };
+  };
+
+  // 1. Квота. Сначала учитываем вызов, потом идём в GigaChat
   const { data: quota, error: quotaError } = await admin.rpc("increment_usage", {
     p_user: userId,
     p_limit: LLM_DAILY_LIMIT,
   });
-  if (quotaError) {
-    console.log(JSON.stringify({ fn: "api", llm: "quota_error", error: quotaError.message }));
-    return { parsed: null, limited: false };
-  }
-  if (!quota?.[0]?.allowed) return { parsed: null, limited: true };
+  if (quotaError) return done("quota_error", null, false, safeReason(quotaError.message));
+  if (!quota?.[0]?.allowed) return done("limited", null, true);
 
-  // 2. Вызов GigaChat с таймаутом
+  // 2. Вызов модели
   try {
     const token = await getGigaToken();
     const raw = await withTimeout(askGiga(token, buildPrompt(text), 300), LLM_TIMEOUT_MS);
-    console.log(JSON.stringify({ fn: "api", llm: "raw", raw: raw.slice(0, 300) }));
-    const json = parseLlmJson(raw);
-    console.log(JSON.stringify({ fn: "api", llm: "json_ok", ok: json !== null }));
-    const parsed = validateLlmResult(json);
-    console.log(JSON.stringify({ fn: "api", llm: "validated", ok: parsed !== null, json }));
-    return { parsed, limited: false };
+    const parsed = validateLlmResult(parseLlmJson(raw));
+    return done(parsed ? "ok" : "invalid", parsed, false);
   } catch (e) {
-    console.log(JSON.stringify({ fn: "api", llm: "error", error: String(e) }));
-    return { parsed: null, limited: false };
+    const msg = String(e);
+    return done(msg.includes("timeout") ? "timeout" : "error", null, false, safeReason(msg));
   }
 }
 
@@ -251,7 +299,11 @@ app.post("/v1/search/parse", async (c) => {
 app.notFound((c) => apiError(c, 404, "NOT_FOUND", "Маршрут не найден"));
 
 app.onError((err, c) => {
-  console.log(JSON.stringify({ fn: "api", error: String(err) }));
+  logEvent("internal_error", {
+    request_id: c.get("requestId") ?? "req_unknown",
+    path: c.req.path,
+    reason: safeReason(String(err)),
+  });
   return apiError(c, 500, "INTERNAL_ERROR", "Внутренняя ошибка сервера");
 });
 
