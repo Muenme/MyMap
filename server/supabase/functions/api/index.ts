@@ -187,8 +187,12 @@ async function askLlm(text: string, userId: string): Promise<LlmOutcome> {
   try {
     const token = await getGigaToken();
     const raw = await withTimeout(askGiga(token, buildPrompt(text), 300), LLM_TIMEOUT_MS);
+    console.log(JSON.stringify({ fn: "api", llm: "raw", raw: raw.slice(0, 300) }));
     const json = parseLlmJson(raw);
-    return { parsed: validateLlmResult(json), limited: false };
+    console.log(JSON.stringify({ fn: "api", llm: "json_ok", ok: json !== null }));
+    const parsed = validateLlmResult(json);
+    console.log(JSON.stringify({ fn: "api", llm: "validated", ok: parsed !== null }));
+    return { parsed, limited: false };
   } catch (e) {
     console.log(JSON.stringify({ fn: "api", llm: "error", error: String(e) }));
     return { parsed: null, limited: false };
