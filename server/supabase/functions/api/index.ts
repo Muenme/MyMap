@@ -191,7 +191,7 @@ async function askLlm(text: string, userId: string): Promise<LlmOutcome> {
     const json = parseLlmJson(raw);
     console.log(JSON.stringify({ fn: "api", llm: "json_ok", ok: json !== null }));
     const parsed = validateLlmResult(json);
-    console.log(JSON.stringify({ fn: "api", llm: "validated", ok: parsed !== null }));
+    console.log(JSON.stringify({ fn: "api", llm: "validated", ok: parsed !== null, json }));
     return { parsed, limited: false };
   } catch (e) {
     console.log(JSON.stringify({ fn: "api", llm: "error", error: String(e) }));
