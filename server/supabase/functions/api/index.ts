@@ -2,6 +2,7 @@ import { Hono } from "npm:hono@4";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import type { Context } from "npm:hono@4";
 import { parseByRules, type Parsed } from "./parse.ts";
+import { getGigaToken, askGiga } from "./gigachat.ts";
 
 // Функция вызывается по адресу /functions/v1/api/..., поэтому префикс «/api»
 const app = new Hono().basePath("/api");
@@ -169,6 +170,28 @@ app.post("/v1/search/parse", async (c) => {
     source: "rules",
     fallback: nothingFound,  // true: запрос не распознан, клиент показывает обычный поиск
   });
+});
+
+// TEMP: проверка GigaChat, удалить после теста
+app.get("/v1/llm-probe", async (c) => {
+  const token = bearerToken(c);
+  if (!token) return apiError(c, 401, "AUTH_TOKEN_MISSING", "Требуется токен");
+
+  const supabase = userClient(`Bearer ${token}`);
+  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !user) {
+    return apiError(c, 401, "AUTH_TOKEN_INVALID", "Токен недействителен или истёк");
+  }
+
+  try {
+    const gigaToken = await getGigaToken();
+    const answer = await askGiga(gigaToken, "Ответь одним словом: привет");
+    return c.json({ ok: true, answer_length: answer.length });
+  } catch (e) {
+    return apiError(c, 502, "LLM_PROBE_FAILED", "GigaChat probe failed", {
+      reason: String(e),
+    });
+  }
 });
 
 app.notFound((c) => apiError(c, 404, "NOT_FOUND", "Маршрут не найден"));
