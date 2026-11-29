@@ -36,3 +36,11 @@ Deno.test("JSON в обёртке ```json разбирается", () => {
 Deno.test("мусор вместо JSON даёт null", () => {
   assertEquals(parseLlmJson("извините, не могу ответить"), null);
 });
+
+Deno.test("неполный ответ: нет attributes и radius_m, берутся значения по умолчанию", () => {
+  assertEquals(validateLlmResult({ type: "CHANGING_TABLE" }), {
+    type: "CHANGING_TABLE",
+    attributes: [],
+    radius_m: 500,
+  });
+});
