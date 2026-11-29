@@ -9,7 +9,7 @@ import { logEvent, safeReason } from "./logger.ts";
 // Функция вызывается по адресу /functions/v1/api/..., поэтому префикс «/api»
 type Env = { Variables: { requestId: string } };
 
-const app = new Hono<Env>();
+const app = new Hono<Env>().basePath("/api");;
 
 // Каждому запросу выдаём request_id, пишем одну строку request на выходе
 app.use("*", async (c, next) => {
