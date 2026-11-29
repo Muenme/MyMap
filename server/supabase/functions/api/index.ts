@@ -1,7 +1,9 @@
 import { Hono } from "npm:hono@4";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import type { Context } from "npm:hono@4";
-import { parseByRules, type Parsed } from "./parse.ts";
+import { getGigaToken, askGiga, type ChatMessage } from "./gigachat.ts";
+import { parseLlmJson, validateLlmResult } from "./llm_validate.ts";
+import { parseByRules, TYPE_VALUES, ATTR_VALUES, type Parsed } from "./parse.ts";
 
 // Функция вызывается по адресу /functions/v1/api/..., поэтому префикс «/api»
 const app = new Hono().basePath("/api");
@@ -131,13 +133,71 @@ app.get("/v1/me", async (c) => {
   return c.json(data);
 });
 
-// Заглушка для LLM: возвращает null, пока провайдер не подключён
-async function askLlm(_text: string): Promise<Parsed | null> {
-  return null;
+//LLM
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+);
+
+const LLM_DAILY_LIMIT = Number(Deno.env.get("RATE_LIMIT_PER_DAY") ?? "100");
+const LLM_TIMEOUT_MS = 8000;
+
+type LlmOutcome = { parsed: Parsed | null; limited: boolean };
+
+function buildPrompt(text: string): ChatMessage[] {
+  const system = [
+    "Ты разбираешь поисковый запрос пользователя для карты доступной городской среды.",
+    "Верни ТОЛЬКО JSON без пояснений в формате:",
+    '{"type": <значение из списка или null>, "attributes": [<значения из списка>], "radius_m": <целое число от 100 до 5000>}',
+    `Допустимые type: ${TYPE_VALUES.join(", ")} или null.`,
+    `Допустимые attributes: ${ATTR_VALUES.join(", ")}. Можно пустой массив.`,
+    "Если радиус не указан, radius_m = 500. Если сказано «рядом», radius_m = 300.",
+    "Не добавляй других полей и не используй значения вне списков.",
+  ].join("\n");
+  return [
+    { role: "system", content: system },
+    { role: "user", content: text },
+  ];
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("llm timeout")), ms);
+    p.then(
+      (v) => { clearTimeout(t); resolve(v); },
+      (e) => { clearTimeout(t); reject(e); },
+    );
+  });
+}
+
+// Возвращает результат LLM или null. Никогда не бросает исключение наружу.
+async function askLlm(text: string, userId: string): Promise<LlmOutcome> {
+  // 1. Лимит: учитываем вызов до обращения к GigaChat
+  const { data: quota, error: quotaError } = await admin.rpc("increment_usage", {
+    p_user: userId,
+    p_limit: LLM_DAILY_LIMIT,
+  });
+  if (quotaError) {
+    console.log(JSON.stringify({ fn: "api", llm: "quota_error", error: quotaError.message }));
+    return { parsed: null, limited: false };
+  }
+  if (!quota?.[0]?.allowed) return { parsed: null, limited: true };
+
+  // 2. Вызов GigaChat с таймаутом
+  try {
+    const token = await getGigaToken();
+    const raw = await withTimeout(askGiga(token, buildPrompt(text), 300), LLM_TIMEOUT_MS);
+    const json = parseLlmJson(raw);
+    return { parsed: validateLlmResult(json), limited: false };
+  } catch (e) {
+    console.log(JSON.stringify({ fn: "api", llm: "error", error: String(e) }));
+    return { parsed: null, limited: false };
+  }
 }
 
 app.post("/v1/search/parse", async (c) => {
-  if (!(await currentUserId(c))) {
+  const userId = await currentUserId(c);
+  if (!userId) {
     return apiError(c, 401, "AUTH_TOKEN_MISSING", "Требуется токен");
   }
 
@@ -155,19 +215,32 @@ app.post("/v1/search/parse", async (c) => {
     return apiError(c, 400, "VALIDATION_ERROR", "Неизвестный profile", { field: "profile", value: profile });
   }
 
-  const llm = await askLlm(text);
-  if (llm) {
-    return c.json({ intent: "FIND_POINT", ...llm, profile, source: "llm", fallback: false });
+  // Сначала правила. LLM вызываем только если правила не нашли тип.
+  const rules = parseByRules(text);
+  let llm: LlmOutcome = { parsed: null, limited: false };
+  if (rules.type === null) {
+    llm = await askLlm(text, userId);
   }
 
-  const rules = parseByRules(text);
+  if (llm.parsed) {
+    return c.json({
+      intent: "FIND_POINT",
+      ...llm.parsed,
+      profile,
+      source: "llm",
+      fallback: false,
+      llm_limited: false,
+    });
+  }
+
   const nothingFound = rules.type === null && rules.attributes.length === 0;
   return c.json({
     intent: rules.type ? "FIND_POINT" : null,
     ...rules,
     profile,
     source: "rules",
-    fallback: nothingFound,  // true: запрос не распознан, клиент показывает обычный поиск
+    fallback: nothingFound,
+    llm_limited: llm.limited,
   });
 });
 
