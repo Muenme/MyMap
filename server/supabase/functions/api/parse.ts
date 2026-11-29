@@ -19,6 +19,9 @@ const ATTR_RULES: Array<[RegExp, string]> = [
   [/открыт/i, "OPEN_NOW"],
 ];
 
+export const TYPE_VALUES: string[] = TYPE_RULES.map(([, t]) => t);
+export const ATTR_VALUES: string[] = ATTR_RULES.map(([, a]) => a);
+
 const clamp = (n: number) => Math.min(5000, Math.max(100, n));
 
 function parseRadius(text: string): number {
