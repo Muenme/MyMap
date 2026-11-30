@@ -19,11 +19,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-
 }
 
 dependencies {
-    implementation(project(":domain"))//зависит от domain, data, presentation
+    implementation(project(":domain")) // зависит от domain, data, presentation
     implementation(project(":data"))
     implementation(project(":presentation"))
     implementation(libs.androidx.appcompat)

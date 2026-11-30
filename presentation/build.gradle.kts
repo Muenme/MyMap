@@ -23,11 +23,10 @@ android {
     buildFeatures {
         compose = true
     }
-
 }
 
 dependencies {
-    implementation(project(":domain"))//зависит от domain слоя
+    implementation(project(":domain")) // зависит от domain слоя
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
@@ -44,5 +43,4 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-
 }
