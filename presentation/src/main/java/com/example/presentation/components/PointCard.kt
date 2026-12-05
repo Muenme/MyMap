@@ -32,7 +32,9 @@ import com.example.presentation.ui.theme.MapColors
 import com.example.presentation.ui.theme.OnMapMarker
 import com.example.presentation.ui.theme.Radius
 import com.example.presentation.ui.theme.Spacing
-
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 /** Карточка точки в списке: цветной кружок с типом, название и расстояние. */
 @Composable
 fun PointCard(point: Point, modifier: Modifier = Modifier) {
@@ -75,6 +77,11 @@ fun PointCard(point: Point, modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

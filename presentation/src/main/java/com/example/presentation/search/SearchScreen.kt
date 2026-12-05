@@ -1,20 +1,35 @@
 package com.example.presentation.search
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,17 +39,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.domain.model.DomainError
-import com.example.domain.model.SearchText
 import com.example.presentation.R
+import com.example.presentation.ui.components.CategoryChip
 import com.example.presentation.ui.components.PointCard
 import com.example.presentation.ui.components.PrimaryButton
+import com.example.presentation.ui.theme.ComponentSize
 import com.example.presentation.ui.theme.Spacing
 
-/** Экран поиска: текст, кнопка режима отчаяния, результаты и все состояния. */
+/** Быстрый фильтр. Добавляет слово к тексту запроса, фильтрует сервер через разбор текста. */
+enum class QuickFilter(@StringRes val labelRes: Int, val queryWord: String) {
+    FREE(R.string.filter_free, "бесплатно"),
+    PAPER(R.string.filter_paper, "с бумагой"),
+    CHANGING_TABLE(R.string.filter_changing_table, "пеленальный"),
+}
+
+/** Экран «Ближайшие туалеты» по макету Search. */
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
@@ -42,94 +68,170 @@ fun SearchScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
-    val canSearch = SearchText.from(query) != null
+    var selected by rememberSaveable { mutableStateOf(setOf<QuickFilter>()) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = Spacing.md),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
-    ) {
-        Text(
-            text = stringResource(R.string.search_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(top = Spacing.md),
-        )
+    fun submit(text: String, filters: Set<QuickFilter>) {
+        val full = (listOf(text.trim()) + filters.map { it.queryWord })
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+        viewModel.search(full)
+    }
 
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.search_input_hint)) },
-            singleLine = true,
-        )
-
-        PrimaryButton(
-            text = stringResource(R.string.search_button),
-            onClick = { viewModel.search(query) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = canSearch,
-        )
-
-        Button(
-            onClick = viewModel::emergency,
+    Scaffold(
+        modifier = modifier,
+        bottomBar = { SearchBottomBar() },
+    ) { padding ->
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError,
-            ),
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(
-                text = stringResource(R.string.search_emergency),
-                style = MaterialTheme.typography.titleMedium,
+                text = stringResource(R.string.search_title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(top = Spacing.md),
             )
-        }
 
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            when (val current = state) {
-                SearchUiState.Idle -> Text(
-                    text = stringResource(R.string.search_hint),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-
-                SearchUiState.Loading -> CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                )
-
-                SearchUiState.Empty -> Text(
-                    text = stringResource(R.string.search_nothing_found),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-
-                is SearchUiState.Content -> LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
-                    items(current.points, key = { it.id }) { point ->
-                        PointCard(point = point)
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(R.string.search_input_hint)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(
+                                Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.search_clear),
+                            )
+                        }
                     }
-                }
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { submit(query, selected) }),
+            )
 
-                is SearchUiState.Error -> Column(
-                    modifier = Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
-                    Text(
-                        text = errorText(current.error),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    PrimaryButton(
-                        text = stringResource(R.string.search_retry),
-                        onClick = viewModel::retry,
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                QuickFilter.entries.forEach { filter ->
+                    CategoryChip(
+                        label = stringResource(filter.labelRes),
+                        selected = filter in selected,
+                        onClick = {
+                            selected = if (filter in selected) selected - filter else selected + filter
+                            submit(query, selected)
+                        },
                     )
                 }
             }
+
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                when (val current = state) {
+                    SearchUiState.Idle -> CenterText(R.string.search_hint)
+
+                    SearchUiState.Loading -> CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+
+                    SearchUiState.Empty -> CenterText(R.string.search_nothing_found)
+
+                    is SearchUiState.Content -> Column(modifier = Modifier.fillMaxSize()) {
+                        Text(
+                            text = stringResource(R.string.search_found_count, current.points.size),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            items(current.points, key = { it.id }) { point ->
+                                PointCard(point = point)
+                            }
+                        }
+                    }
+
+                    is SearchUiState.Error -> Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        Text(
+                            text = errorText(current.error),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        PrimaryButton(
+                            text = stringResource(R.string.search_retry),
+                            onClick = viewModel::retry,
+                        )
+                    }
+                }
+            }
+
+            Button(
+                onClick = viewModel::emergency,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(ComponentSize.emergencyHeight),
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+            ) {
+                Text(
+                    text = stringResource(R.string.search_emergency),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun CenterText(@StringRes textRes: Int) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Text(
+            text = stringResource(textRes),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.align(Alignment.Center),
+        )
+    }
+}
+
+@Composable
+private fun SearchBottomBar() {
+    NavigationBar {
+        NavigationBarItem(
+            selected = false,
+            onClick = {},
+            icon = { Icon(Icons.Default.LocationOn, contentDescription = null) },
+            label = { Text(stringResource(R.string.tab_map)) },
+        )
+        NavigationBarItem(
+            selected = true,
+            onClick = {},
+            icon = { Icon(Icons.Default.Search, contentDescription = null) },
+            label = { Text(stringResource(R.string.tab_search)) },
+        )
+        NavigationBarItem(
+            selected = false,
+            onClick = {},
+            icon = { Icon(Icons.Default.Menu, contentDescription = null) },
+            label = { Text(stringResource(R.string.tab_route)) },
+        )
+        NavigationBarItem(
+            selected = false,
+            onClick = {},
+            icon = { Icon(Icons.Default.Person, contentDescription = null) },
+            label = { Text(stringResource(R.string.tab_profile)) },
+        )
     }
 }
 

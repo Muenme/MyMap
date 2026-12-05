@@ -2,7 +2,15 @@
 <resources>
     <string name="search_title">Поиск</string>
     <string name="search_input_hint">Туалет, лавка, пеленальный столик…</string>
-    <string name="search_button">Найти</string>
+    <string name="search_found_count">Найдено %1$d объектов</string>
+    <string name="search_clear">Очистить</string>
+    <string name="filter_free">Бесплатно</string>
+    <string name="filter_paper">С бумагой</string>
+    <string name="filter_changing_table">Пеленальный</string>
+    <string name="tab_map">Карта</string>
+    <string name="tab_search">Поиск</string>
+    <string name="tab_route">Маршрут</string>
+    <string name="tab_profile">Профиль</string>
     <string name="search_emergency">Хочу в туалет</string>
     <string name="search_hint">Опишите, что ищете, например: туалет с пеленальным рядом с парком</string>
     <string name="search_nothing_found">Рядом ничего не найдено</string>
