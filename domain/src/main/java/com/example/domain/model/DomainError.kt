@@ -20,6 +20,9 @@ sealed interface DomainError {
     /** Объект не найден. */
     data object NotFound : DomainError
 
-    /** Всё остальное. */
+    /** Все остальное. */
     data object Unknown : DomainError
+
+    /** Нет доступа к геопозиции: разрешение не выдано или GPS выключен. */
+    data object LocationUnavailable : DomainError
 }

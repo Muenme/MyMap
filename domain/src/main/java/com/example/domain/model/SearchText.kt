@@ -1,6 +1,6 @@
 package com.example.domain.model
 
-/** Текст запроса. Пустой или слишком длинный текст не создаётся. */
+/** Текст запроса. Пустой или слишком длинный текст не создается. */
 @JvmInline
 value class SearchText(val value: String) {
     companion object {

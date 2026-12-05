@@ -26,7 +26,7 @@ val LightTextSecondary = Color(0xFF5F6368)
 val LightDivider = Color(0xFFE0E0E0)
 val LightDisabled = Color(0xFFBDBDBD)
 
-// Тёмная тема, раздел 1.4
+// Темная тема, раздел 1.4
 val DarkBackground = Color(0xFF121212)
 val DarkSurface = Color(0xFF1E1E1E)
 val DarkSurfaceVariant = Color(0xFF2A2A2A)
@@ -36,7 +36,7 @@ val DarkTextSecondary = Color(0xFFB0B0B0)
 val DarkDivider = Color(0xFF333333)
 val DarkDisabled = Color(0xFF555555)
 
-/** Основной цвет в тёмной теме. Не из макета, см. раздел «Предварительные проверки». */
+/** Основной цвет в темной теме. Не из макета, см. раздел «Предварительные проверки». */
 val DarkPrimary = Color(0xFF81C784)
 
 /** Цвета точек на карте, раздел 1.5: пары Light и Dark. */

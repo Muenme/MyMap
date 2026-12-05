@@ -11,7 +11,7 @@ type Env = { Variables: { requestId: string } };
 
 const app = new Hono<Env>().basePath("/api");;
 
-// Каждому запросу выдаём request_id, пишем одну строку request на выходе
+// Каждому запросу выдаем request_id, пишем одну строку request на выходе
 app.use("*", async (c, next) => {
   const started = Date.now();
   const requestId = `req_${crypto.randomUUID().slice(0, 8)}`;
@@ -92,7 +92,7 @@ function bearerToken(c: Context): string | null {
   return h.startsWith("Bearer ") ? h.slice(7) : null;
 }
 
-// Возвращает id пользователя или null. Токен передаём явно, иначе сессии не будет
+// Возвращает id пользователя или null. Токен передаем явно, иначе сессии не будет
 async function currentUserId(c: Context): Promise<string | null> {
   const token = bearerToken(c);
   if (!token) return null;
@@ -134,7 +134,7 @@ app.get("/v1/points", async (c) => {
   });
   if (error) {
     if (error.code === "PGRST301" || /jwt/i.test(error.message)) {
-      return apiError(c, 401, "AUTH_TOKEN_INVALID", "Токен недействителен или истёк");
+      return apiError(c, 401, "AUTH_TOKEN_INVALID", "Токен недействителен или истек");
     }
     return apiError(c, 500, "INTERNAL_ERROR", error.message);
   }
@@ -161,7 +161,7 @@ app.get("/v1/me", async (c) => {
   const supabase = userClient(`Bearer ${token}`);
   const { data: { user }, error: authError } = await supabase.auth.getUser(token);
   if (authError || !user) {
-    return apiError(c, 401, "AUTH_TOKEN_INVALID", "Токен недействителен или истёк");
+    return apiError(c, 401, "AUTH_TOKEN_INVALID", "Токен недействителен или истек");
   }
 
   const { data, error } = await supabase
@@ -227,7 +227,7 @@ async function askLlm(text: string, userId: string): Promise<LlmOutcome> {
     return { parsed, limited };
   };
 
-  // 1. Квота. Сначала учитываем вызов, потом идём в GigaChat
+  // 1. Квота. Сначала учитываем вызов, потом идем в GigaChat
   const { data: quota, error: quotaError } = await admin.rpc("increment_usage", {
     p_user: userId,
     p_limit: LLM_DAILY_LIMIT,

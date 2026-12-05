@@ -12,7 +12,7 @@ const TYPE_RULES: Array<[RegExp, string]> = [
 const ATTR_RULES: Array<[RegExp, string]> = [
   [/пеленальн/i, "BABY_CHANGING"],
   [/бесплатн/i, "FREE"],
-  [/(^|[^а-яё])платн/i, "PAID"],
+  [/(^|[^а-яе])платн/i, "PAID"],
   [/бумаг/i, "HAS_PAPER"],
   [/коляск|инвалид|колесн|пандус/i, "WHEELCHAIR_ACCESS"],
   [/тен[ьи]/i, "IN_SHADE"],
