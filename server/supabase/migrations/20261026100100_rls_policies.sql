@@ -41,7 +41,7 @@ CREATE POLICY attrs_select_public ON public.point_attributes
   FOR SELECT TO anon, authenticated
   USING (true);
 
---confirmations: читают все, создаёт авторизованный от своего имени
+--confirmations: читают все, создает авторизованный от своего имени
 CREATE POLICY conf_select_public ON public.confirmations
   FOR SELECT TO anon, authenticated
   USING (true);

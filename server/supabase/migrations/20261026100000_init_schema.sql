@@ -87,7 +87,7 @@ CREATE TABLE public.point_photos (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
---Сохранённые маршруты
+--Сохраненные маршруты
 CREATE TABLE public.saved_routes (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id       uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
@@ -101,7 +101,7 @@ CREATE TABLE public.saved_routes (
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 
---Учёт запросов к LLM (лимит 20 в день)
+--Учет запросов к LLM (лимит 20 в день)
 CREATE TABLE public.llm_usage (
   user_id uuid REFERENCES public.users(id) ON DELETE CASCADE,
   day     date NOT NULL DEFAULT current_date,
@@ -109,7 +109,7 @@ CREATE TABLE public.llm_usage (
   PRIMARY KEY (user_id, day)
 );
 
---Профиль создаётся автоматически при регистрации
+--Профиль создается автоматически при регистрации
 CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
 RETURNS trigger
 LANGUAGE plpgsql

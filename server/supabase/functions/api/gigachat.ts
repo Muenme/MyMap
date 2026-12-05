@@ -5,7 +5,7 @@ const client = Deno.createHttpClient({ caCerts: GIGACHAT_CA_PEM });
 const OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth";
 const CHAT_URL = "https://gigachat.devices.sberbank.ru/api/v1/chat/completions";
 
-// Токен живёт около 30 минут. Кэшируем, чтобы не делать OAuth на каждый запрос.
+// Токен живет около 30 минут. Кэшируем, чтобы не делать OAuth на каждый запрос.
 let cached: { token: string; expiresAt: number } | null = null;
 
 export async function getGigaToken(): Promise<string> {

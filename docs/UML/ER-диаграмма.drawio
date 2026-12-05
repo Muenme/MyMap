@@ -7,7 +7,7 @@
         <mxCell id="e_users_points" edge="1" parent="1" source="Lfb60xkJdolPI7LidjxN-154" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;startFill=0;endFill=0;fontFamily=Helvetica;fontSize=11;" target="Lfb60xkJdolPI7LidjxN-134">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="l_users_points" connectable="0" parent="e_users_points" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=11;" value="создаёт" vertex="1">
+        <mxCell id="l_users_points" connectable="0" parent="e_users_points" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=11;" value="создает" vertex="1">
           <mxGeometry relative="1" x="-0.2" y="-10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>

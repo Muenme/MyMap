@@ -1,0 +1,37 @@
+package com.example.domain.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+
+class ValueClassesTest {
+
+    @Test
+    fun `radius accepts bounds`() {
+        assertEquals(100, SearchRadius(100).meters)
+        assertEquals(5000, SearchRadius(5000).meters)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `radius rejects value below minimum`() {
+        SearchRadius(99)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `radius rejects value above maximum`() {
+        SearchRadius(5001)
+    }
+
+    @Test
+    fun `text rejects empty and blank input`() {
+        assertNull(SearchText.from(""))
+        assertNull(SearchText.from("   "))
+    }
+
+    @Test
+    fun `text accepts 500 characters and rejects 501`() {
+        assertNotNull(SearchText.from("а".repeat(500)))
+        assertNull(SearchText.from("а".repeat(501)))
+    }
+}

@@ -7,7 +7,7 @@ Deno.test("туалет с пеленальным: тип и атрибут", ()
   assertEquals(r.attributes.includes("BABY_CHANGING"), true);
 });
 
-Deno.test("«рядом» даёт радиус 300", () => {
+Deno.test("«рядом» дает радиус 300", () => {
   assertEquals(parseByRules("лавка рядом").radius_m, 300);
 });
 
@@ -19,28 +19,28 @@ Deno.test("радиус ограничивается 5000", () => {
   assertEquals(parseByRules("туалет 9000 м").radius_m, 5000);
 });
 
-Deno.test("«бесплатный» не даёт PAID", () => {
+Deno.test("«бесплатный» не дает PAID", () => {
   const r = parseByRules("бесплатный туалет");
   assertEquals(r.attributes.includes("PAID"), false);
   assertEquals(r.attributes.includes("FREE"), true);
 });
 
-Deno.test("«платный» даёт PAID", () => {
+Deno.test("«платный» дает PAID", () => {
   assertEquals(parseByRules("платный туалет").attributes.includes("PAID"), true);
 });
 
-Deno.test("фонтанчик распознаётся как DRINKING_WATER", () => {
+Deno.test("фонтанчик распознается как DRINKING_WATER", () => {
   assertEquals(parseByRules("фонтанчик у метро").type, "DRINKING_WATER");
 });
 
-Deno.test("нераспознанный запрос даёт type = null", () => {
+Deno.test("нераспознанный запрос дает type = null", () => {
   assertEquals(parseByRules("привет как дела").type, null);
 });
 
-Deno.test("коляска даёт WHEELCHAIR_ACCESS", () => {
+Deno.test("коляска дает WHEELCHAIR_ACCESS", () => {
   assertEquals(parseByRules("вход с коляской").attributes.includes("WHEELCHAIR_ACCESS"), true);
 });
 
-Deno.test("«в 500 м» даёт радиус 500", () => {
+Deno.test("«в 500 м» дает радиус 500", () => {
   assertEquals(parseByRules("туалет в 500 м").radius_m, 500);
 });
