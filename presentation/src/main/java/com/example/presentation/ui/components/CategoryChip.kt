@@ -1,4 +1,4 @@
-package com.example.mymap.ui.components
+package com.example.presentation.ui.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.height
@@ -10,8 +10,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.mymap.ui.theme.ComponentSize
-import com.example.mymap.ui.theme.MyMapTheme
+import com.example.presentation.ui.theme.ComponentSize
+import com.example.presentation.ui.theme.MyMapTheme
 
 /** Чип фильтра: Surface Variant по умолчанию, Primary Light при выборе. */
 @Composable
