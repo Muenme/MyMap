@@ -1,0 +1,117 @@
+package com.example.presentation.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.presentation.R
+import com.example.presentation.search.SearchScreen
+
+/** Вкладки нижней навигации в порядке из макета. */
+enum class MainTab(
+    val route: String,
+    @StringRes val labelRes: Int,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
+) {
+    MAP("map", R.string.tab_map, Icons.Filled.Place, Icons.Outlined.Place),
+    SEARCH("search", R.string.tab_search, Icons.Filled.Search, Icons.Outlined.Search),
+    ROUTE("route", R.string.tab_route, Icons.Filled.Map, Icons.Outlined.Map),
+    PROFILE("profile", R.string.tab_profile, Icons.Filled.Person, Icons.Outlined.Person),
+}
+
+/** Граф навигации с нижней панелью. Пока все вкладки открывают экран поиска. */
+@Composable
+fun AppNavHost(modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    Scaffold(
+        modifier = modifier,
+        bottomBar = {
+            MainBottomBar(
+                currentRoute = currentRoute,
+                onTabSelected = { tab -> navController.navigateToTab(tab) },
+            )
+        },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = MainTab.SEARCH.route,
+            modifier = Modifier.padding(padding),
+        ) {
+            // Заглушка: каждая вкладка пока открывает экран поиска.
+            MainTab.entries.forEach { tab ->
+                composable(tab.route) {
+                    SearchScreen()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainBottomBar(
+    currentRoute: String?,
+    onTabSelected: (MainTab) -> Unit,
+) {
+    NavigationBar {
+        MainTab.entries.forEach { tab ->
+            val selected = currentRoute == tab.route
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onTabSelected(tab) },
+                icon = {
+                    Icon(
+                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                        contentDescription = null,
+                    )
+                },
+                label = { Text(stringResource(tab.labelRes)) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = Color.Transparent,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            )
+        }
+    }
+}
+
+/** Переход на вкладку без накопления стека: состояние вкладки сохраняется. */
+private fun NavHostController.navigateToTab(tab: MainTab) {
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
