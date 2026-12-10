@@ -17,8 +17,10 @@ fun PointDto.toDomainOrNull(): Point? {
         location = GeoPoint(lat = lat, lng = lng),
         distanceMeters = distanceM.roundToInt(),
         lastVerifiedAt = lastVerifiedAt,
-        attributes = attributes.orEmpty()
-            .mapNotNull { raw -> runCatching { PointAttribute.valueOf(raw) }.getOrNull() }
-            .toSet(),
+        attributes =
+            attributes
+                .orEmpty()
+                .mapNotNull { raw -> runCatching { PointAttribute.valueOf(raw) }.getOrNull() }
+                .toSet(),
     )
 }

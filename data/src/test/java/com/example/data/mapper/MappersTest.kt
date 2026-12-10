@@ -10,7 +10,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MappersTest {
-
     private fun parseResponse(
         type: String? = "TOILET",
         attributes: List<String>? = listOf("FREE", "UNKNOWN_ATTR"),
@@ -60,19 +59,31 @@ class MappersTest {
 
     @Test
     fun `point with unknown type is skipped`() {
-        val dto = PointDto(
-            id = "1", type = "SAUNA", name = "x", lat = 0.0, lng = 0.0,
-            distanceM = 10.0, lastVerifiedAt = null,
-        )
+        val dto =
+            PointDto(
+                id = "1",
+                type = "SAUNA",
+                name = "x",
+                lat = 0.0,
+                lng = 0.0,
+                distanceM = 10.0,
+                lastVerifiedAt = null,
+            )
         assertNull(dto.toDomainOrNull())
     }
 
     @Test
     fun `distance is rounded to meters`() {
-        val dto = PointDto(
-            id = "1", type = "TOILET", name = "x", lat = 1.0, lng = 2.0,
-            distanceM = 349.6, lastVerifiedAt = null,
-        )
+        val dto =
+            PointDto(
+                id = "1",
+                type = "TOILET",
+                name = "x",
+                lat = 1.0,
+                lng = 2.0,
+                distanceM = 349.6,
+                lastVerifiedAt = null,
+            )
         assertEquals(350, requireNotNull(dto.toDomainOrNull()).distanceMeters)
     }
 }

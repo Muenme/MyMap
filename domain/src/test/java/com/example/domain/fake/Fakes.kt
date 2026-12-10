@@ -11,7 +11,9 @@ import com.example.domain.repository.LocationProvider
 import com.example.domain.repository.PointRepository
 import com.example.domain.repository.SearchRepository
 
-class FakeSearchRepository(var result: DomainResult<ParsedSearch>) : SearchRepository {
+class FakeSearchRepository(
+    var result: DomainResult<ParsedSearch>,
+) : SearchRepository {
     var calls = 0
 
     override suspend fun parse(text: SearchText): DomainResult<ParsedSearch> {
@@ -20,22 +22,33 @@ class FakeSearchRepository(var result: DomainResult<ParsedSearch>) : SearchRepos
     }
 }
 
-class FakePointRepository(var result: DomainResult<List<Point>>) : PointRepository {
+class FakePointRepository(
+    var result: DomainResult<List<Point>>,
+) : PointRepository {
     var lastRadius: SearchRadius? = null
 
-    override suspend fun nearby(location: GeoPoint, radius: SearchRadius): DomainResult<List<Point>> {
+    override suspend fun nearby(
+        location: GeoPoint,
+        radius: SearchRadius,
+    ): DomainResult<List<Point>> {
         lastRadius = radius
         return result
     }
 }
 
-class FakeLocationProvider(var result: DomainResult<GeoPoint>) : LocationProvider {
+class FakeLocationProvider(
+    var result: DomainResult<GeoPoint>,
+) : LocationProvider {
     override suspend fun currentLocation(): DomainResult<GeoPoint> = result
 }
 
 val testLocation = GeoPoint(lat = 55.75, lng = 37.61)
 
-fun point(id: String, type: PointType, distance: Int) = Point(
+fun point(
+    id: String,
+    type: PointType,
+    distance: Int,
+) = Point(
     id = id,
     type = type,
     name = "Точка $id",

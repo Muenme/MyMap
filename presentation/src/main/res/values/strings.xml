@@ -28,4 +28,5 @@
     <string name="type_drinking_water">Питьевая вода</string>
     <string name="type_changing_table">Пеленальный столик</string>
     <string name="type_ramp">Пандус</string>
+    <string name="filter_shade">В тени</string>
 </resources>

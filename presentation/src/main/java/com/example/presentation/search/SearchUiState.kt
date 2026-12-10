@@ -10,9 +10,13 @@ sealed interface SearchUiState {
 
     data object Loading : SearchUiState
 
-    data class Content(val points: List<Point>) : SearchUiState
+    data class Content(
+        val points: List<Point>,
+    ) : SearchUiState
 
     data object Empty : SearchUiState
 
-    data class Error(val error: DomainError) : SearchUiState
+    data class Error(
+        val error: DomainError,
+    ) : SearchUiState
 }
