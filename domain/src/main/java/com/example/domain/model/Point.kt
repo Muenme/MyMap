@@ -9,4 +9,5 @@ data class Point(
     val distanceMeters: Int,
     /** Дата последней проверки в формате ISO-8601 из ответа сервера. */
     val lastVerifiedAt: String?,
+    val source: PointSource = PointSource.SERVER,
 )

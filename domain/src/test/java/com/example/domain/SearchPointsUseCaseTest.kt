@@ -2,6 +2,7 @@ package com.example.domain.usecase
 
 import com.example.domain.fake.FakePointRepository
 import com.example.domain.fake.FakeSearchRepository
+import com.example.domain.fake.nearbyOk
 import com.example.domain.fake.parsed
 import com.example.domain.fake.point
 import com.example.domain.fake.testLocation
@@ -22,7 +23,7 @@ class SearchPointsUseCaseTest {
     @Test
     fun `blank text returns InvalidInput and does not call server`() = runBlockingTest {
         val search = FakeSearchRepository(DomainResult.Success(parsed(PointType.TOILET)))
-        val points = FakePointRepository(DomainResult.Success(emptyList()))
+        val points = FakePointRepository(nearbyOk(emptyList()))
         val useCase = SearchPointsUseCase(search, points)
 
         val result = useCase("   ", testLocation)
@@ -34,8 +35,7 @@ class SearchPointsUseCaseTest {
     @Test
     fun `filters by parsed type and sorts by distance`() = runBlockingTest {
         val search = FakeSearchRepository(DomainResult.Success(parsed(PointType.TOILET)))
-        val points = FakePointRepository(
-            DomainResult.Success(
+        val points = FakePointRepository(nearbyOk(
                 listOf(
                     point("a", PointType.TOILET, 300),
                     point("b", PointType.BENCH, 100),
@@ -53,8 +53,7 @@ class SearchPointsUseCaseTest {
     @Test
     fun `fallback returns all points without type filter`() = runBlockingTest {
         val search = FakeSearchRepository(DomainResult.Success(parsed(type = null, fallback = true)))
-        val points = FakePointRepository(
-            DomainResult.Success(
+        val points = FakePointRepository(nearbyOk(
                 listOf(
                     point("a", PointType.TOILET, 300),
                     point("b", PointType.BENCH, 100),
@@ -73,7 +72,7 @@ class SearchPointsUseCaseTest {
         val search = FakeSearchRepository(
             DomainResult.Success(parsed(PointType.TOILET, radius = SearchRadius(1000))),
         )
-        val points = FakePointRepository(DomainResult.Success(emptyList()))
+        val points = FakePointRepository(nearbyOk(emptyList()))
         val useCase = SearchPointsUseCase(search, points)
 
         useCase("туалет рядом", testLocation)
@@ -84,7 +83,7 @@ class SearchPointsUseCaseTest {
     @Test
     fun `parse error is returned as is`() = runBlockingTest {
         val search = FakeSearchRepository(DomainResult.Failure(DomainError.NoNetwork))
-        val points = FakePointRepository(DomainResult.Success(emptyList()))
+        val points = FakePointRepository(nearbyOk(emptyList()))
         val useCase = SearchPointsUseCase(search, points)
 
         val result = useCase("туалет", testLocation)

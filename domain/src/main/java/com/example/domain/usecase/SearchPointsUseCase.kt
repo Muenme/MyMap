@@ -10,7 +10,7 @@ import com.example.domain.repository.SearchRepository
 
 /**
  * Поиск по тексту: валидация, разбор запроса на сервере,
- * загрузка точек и фильтрация по типу на клиенте.
+ * загрузка точек из источников и фильтрация по типу на клиенте.
  */
 class SearchPointsUseCase(
     private val searchRepository: SearchRepository,
@@ -30,12 +30,14 @@ class SearchPointsUseCase(
             is DomainResult.Success -> result.data
         }
 
-        // Fallback: запрос не распознан, показываем все рядом без фильтра по типу.
+        // Fallback: запрос не распознан, показываем все точки рядом без фильтра по типу.
         val type = if (parsed.isFallback) null else parsed.type
-        val filtered = nearby
+        val filtered = nearby.points
             .filter { type == null || it.type == type }
             .sortedBy { it.distanceMeters }
 
-        return DomainResult.Success(SearchResult(parsed = parsed, points = filtered))
+        return DomainResult.Success(
+            SearchResult(parsed = parsed, points = filtered, isFromCache = nearby.isFromCache),
+        )
     }
 }
