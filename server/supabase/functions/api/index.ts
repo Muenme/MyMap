@@ -138,8 +138,29 @@ app.get("/v1/points", async (c) => {
     }
     return apiError(c, 500, "INTERNAL_ERROR", error.message);
   }
+  
+  const rows = data ?? [];
+
+  // Атрибуты берем отдельным запросом по id найденных точек.
+  const attributesByPoint = new Map<string, string[]>();
+  const ids = rows.map((r: any) => r.point_id);
+  if (ids.length > 0) {
+    const { data: attrRows, error: attrError } = await supabase
+      .from("point_attributes")
+      .select("point_id, attribute")
+      .in("point_id", ids);
+    if (attrError) {
+      return apiError(c, 500, "INTERNAL_ERROR", attrError.message);
+    }
+    for (const row of (attrRows ?? []) as any[]) {
+      const list = attributesByPoint.get(row.point_id) ?? [];
+      list.push(row.attribute);
+      attributesByPoint.set(row.point_id, list);
+    }
+  }
+
   // Приводим поля к формату спецификации
-  const items = (data ?? []).map((r: any) => ({
+  const items = rows.map((r: any) => ({
     id: r.point_id,
     type: r.point_type,
     name: r.point_name,
@@ -147,6 +168,7 @@ app.get("/v1/points", async (c) => {
     lng: r.lng,
     distance_m: Math.round(r.distance_m),
     last_verified_at: r.last_verified_at,
+    attributes: attributesByPoint.get(r.point_id) ?? [],
   }));
 
   return c.json({ data: items, next_cursor: null });
