@@ -30,10 +30,14 @@ class SearchPointsUseCase(
             is DomainResult.Success -> result.data
         }
 
-        // Fallback: запрос не распознан, показываем все рядом без фильтра по типу.
+        // Фильтрация по типу и атрибутам на клиенте.
+        // При fallback = true ни тип, ни атрибуты не применяются.
         val type = if (parsed.isFallback) null else parsed.type
+        val attributes = if (parsed.isFallback) emptySet() else parsed.attributes
+
         val filtered = nearby
             .filter { type == null || it.type == type }
+            .filter { point -> attributes.all { it in point.attributes } }
             .sortedBy { it.distanceMeters }
 
         return DomainResult.Success(SearchResult(parsed = parsed, points = filtered))

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.domain.model.DomainError
@@ -45,13 +47,41 @@ import com.example.presentation.ui.components.CategoryChip
 import com.example.presentation.ui.components.PointCard
 import com.example.presentation.ui.components.PrimaryButton
 import com.example.presentation.ui.theme.ComponentSize
+import com.example.presentation.ui.theme.Radius
 import com.example.presentation.ui.theme.Spacing
 
-/** Быстрый фильтр. Добавляет слово к тексту запроса, фильтрует сервер через разбор текста. */
-enum class QuickFilter(@StringRes val labelRes: Int, val queryWord: String) {
-    FREE(R.string.filter_free, "бесплатно"),
-    PAPER(R.string.filter_paper, "с бумагой"),
-    CHANGING_TABLE(R.string.filter_changing_table, "пеленальный"),
+/**
+ * Быстрый фильтр. Добавляет слово к тексту запроса, фильтрует сервер через разбор текста.
+ * allowedTypes: типы, для которых фильтр доступен.
+ */
+enum class QuickFilter(
+    @StringRes val labelRes: Int,
+    val queryWord: String,
+    private val allowedTypes: Set<TypeFilter>,
+) {
+    FREE(
+        R.string.filter_free,
+        "бесплатно",
+        setOf(TypeFilter.TOILET, TypeFilter.DRINKING_WATER, TypeFilter.CHANGING_TABLE),
+    ),
+    PAPER(
+        R.string.filter_paper,
+        "с бумагой",
+        setOf(TypeFilter.TOILET),
+    );
+
+    /** Доступен ли фильтр для выбранного типа. Без типа недоступен. */
+    fun isAvailableFor(type: TypeFilter?): Boolean = type != null && type in allowedTypes
+}
+
+/** Фильтр по типу точки. Слово добавляется к тексту запроса, разбирает его сервер. */
+enum class TypeFilter(@StringRes val labelRes: Int, val queryWord: String) {
+    TOILET(R.string.type_toilet, "туалет"),
+    BENCH(R.string.type_bench, "лавка"),
+    TRASH_BIN(R.string.type_trash_bin, "урна"),
+    DRINKING_WATER(R.string.type_drinking_water, "фонтанчик"),
+    CHANGING_TABLE(R.string.type_changing_table, "пеленальный столик"),
+    RAMP(R.string.type_ramp, "пандус"),
 }
 
 /** Экран «Ближайшие туалеты» по макету Search. */
@@ -60,12 +90,19 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
+
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var selected by rememberSaveable { mutableStateOf(setOf<QuickFilter>()) }
+    var selectedType by rememberSaveable { mutableStateOf<TypeFilter?>(null) }
 
-    fun submit(text: String, filters: Set<QuickFilter>) {
-        val full = (listOf(text.trim()) + filters.map { it.queryWord })
+    fun submit(text: String, filters: Set<QuickFilter>, type: TypeFilter?) {
+        //Логи
+        val parts = listOf(text.trim(), type?.queryWord.orEmpty()) + filters.map { it.queryWord }
+        android.util.Log.d("ComfortFilter", "text=[$text] parts=$parts")
+
+
+        val full = (listOf(text.trim(), type?.queryWord.orEmpty()) + filters.map { it.queryWord })
             .filter { it.isNotBlank() }
             .joinToString(" ")
         viewModel.search(full)
@@ -105,7 +142,7 @@ fun SearchScreen(
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { submit(query, selected) }),
+                keyboardActions = KeyboardActions(onSearch = { submit(query, selected, selectedType) }),
             )
 
             Row(
@@ -116,9 +153,24 @@ fun SearchScreen(
                     CategoryChip(
                         label = stringResource(filter.labelRes),
                         selected = filter in selected,
+                        enabled = filter.isAvailableFor(selectedType),
                         onClick = {
-                            selected = if (filter in selected) selected - filter else selected + filter
-                            submit(query, selected)
+                            if (filter.isAvailableFor(selectedType)) {
+                                selected = if (filter in selected) selected - filter else selected + filter
+                                submit(query, selected, selectedType)
+                            }
+                        },
+                    )
+                }
+                TypeFilter.entries.forEach { type ->
+                    CategoryChip(
+                        label = stringResource(type.labelRes),
+                        selected = selectedType == type,
+                        onClick = {
+                            selectedType = if (selectedType == type) null else type
+                            // Снимаем быстрые фильтры, которые не подходят новому типу
+                            selected = selected.filter { it.isAvailableFor(selectedType) }.toSet()
+                            submit(query, selected, selectedType)
                         },
                     )
                 }
@@ -139,7 +191,9 @@ fun SearchScreen(
                             text = stringResource(R.string.search_found_count, current.points.size),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
                         LazyColumn(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(Spacing.sm),

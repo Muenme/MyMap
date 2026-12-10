@@ -31,6 +31,9 @@ class SearchViewModel @Inject constructor(
     private var job: Job? = null
 
     fun search(rawText: String) {
+        //Логи
+        android.util.Log.d("ComfortFilter", "vm.search=[$rawText]")
+
         if (SearchText.from(rawText) == null) {
             _uiState.value = SearchUiState.Idle
             return

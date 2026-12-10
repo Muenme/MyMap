@@ -10,5 +10,5 @@ import com.example.domain.repository.LocationProvider
  */
 class FixedLocationProvider : LocationProvider {
     override suspend fun currentLocation(): DomainResult<GeoPoint> =
-        DomainResult.Success(GeoPoint(lat = 55.7558, lng = 37.6173))
+        DomainResult.Success(GeoPoint(lat = 59.9265, lng = 30.3616))
 }

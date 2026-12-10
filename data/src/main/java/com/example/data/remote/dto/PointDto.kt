@@ -15,4 +15,5 @@ data class PointDto(
     val lng: Double,
     @SerializedName("distance_m") val distanceM: Double,
     @SerializedName("last_verified_at") val lastVerifiedAt: String?,
+    @SerializedName("attributes") val attributes: List<String>? = null,
 )

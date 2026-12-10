@@ -13,17 +13,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.presentation.ui.theme.ComponentSize
 import com.example.presentation.ui.theme.MyMapTheme
 
-/** Чип фильтра: Surface Variant по умолчанию, Primary Light при выборе. */
+/**
+ * Чип фильтра: Surface Variant по умолчанию, Primary Container при выборе.
+ * При enabled = false чип выглядит неактивным и не реагирует на нажатие.
+ */
 @Composable
 fun CategoryChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     FilterChip(
         selected = selected,
         onClick = onClick,
+        enabled = enabled,
         label = { Text(text = label, style = MaterialTheme.typography.labelLarge) },
         modifier = modifier.height(ComponentSize.chipHeight),
         shape = CircleShape,
@@ -32,6 +37,8 @@ fun CategoryChip(
             labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
         ),
     )
 }
@@ -42,5 +49,13 @@ fun CategoryChip(
 private fun CategoryChipPreview() {
     MyMapTheme {
         CategoryChip(label = "Бесплатно", selected = true, onClick = {})
+    }
+}
+
+@Preview(name = "Disabled")
+@Composable
+private fun CategoryChipDisabledPreview() {
+    MyMapTheme {
+        CategoryChip(label = "С бумагой", selected = false, onClick = {}, enabled = false)
     }
 }

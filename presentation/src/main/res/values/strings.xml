@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="search_title">Поиск</string>
-    <string name="search_input_hint">Туалет, лавка, пеленальный столик…</string>
+    <string name="search_input_hint">Туалет, лавка…</string>
     <string name="search_found_count">Найдено %1$d объектов</string>
     <string name="search_clear">Очистить</string>
     <string name="filter_free">Бесплатно</string>
