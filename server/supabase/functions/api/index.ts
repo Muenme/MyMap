@@ -138,7 +138,7 @@ app.get("/v1/points", async (c) => {
     }
     return apiError(c, 500, "INTERNAL_ERROR", error.message);
   }
-
+  
   const rows = data ?? [];
 
   // Атрибуты берем отдельным запросом по id найденных точек.
