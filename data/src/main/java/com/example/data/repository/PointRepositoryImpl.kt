@@ -42,12 +42,18 @@ class PointRepositoryImpl(
             }
             val merged = PointMerger.merge(points)
             cache.save(merged)
+            //Логи
+            android.util.Log.d("CacheCheck", "branch=network points=${merged.size}")
             DomainResult.Success(NearbyPoints(merged.sortedBy { it.distanceMeters }, isFromCache = false))
         } else {
             val cached = cache.nearby(location, CACHE_RADIUS_M)
             if (cached.isNotEmpty()) {
+                //Логи
+                android.util.Log.d("CacheCheck", "branch=cache points=${cached.size}")
                 DomainResult.Success(NearbyPoints(cached, isFromCache = true))
             } else {
+                //Логи
+                android.util.Log.d("CacheCheck", "branch=error")
                 val error = results.filterIsInstance<DomainResult.Failure>().firstOrNull()?.error
                     ?: DomainError.Unknown
                 DomainResult.Failure(error)
