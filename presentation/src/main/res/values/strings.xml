@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Поиск</string>
+    <string name="search_input_hint">Туалет, лавка…</string>
+    <string name="search_found_count">Найдено %1$d объектов</string>
+    <string name="search_clear">Очистить</string>
+    <string name="filter_free">Бесплатно</string>
+    <string name="filter_paper">С бумагой</string>
+    <string name="filter_changing_table">Пеленальный</string>
+    <string name="tab_map">Карта</string>
+    <string name="tab_search">Поиск</string>
+    <string name="tab_route">Маршрут</string>
+    <string name="tab_profile">Профиль</string>
+    <string name="search_emergency">Хочу в туалет</string>
+    <string name="search_hint">Опишите, что ищете, например: туалет с пеленальным рядом с парком</string>
+    <string name="search_nothing_found">Рядом ничего не найдено</string>
+    <string name="search_retry">Повторить</string>
+    <string name="search_error_network">Нет интернета. Проверьте соединение</string>
+    <string name="offline_banner">Нет соединения, показаны кэшированные данные</string>
+    <string name="search_error_timeout">Сервер долго не отвечает. Попробуйте еще раз</string>
+    <string name="search_error_server">Сервис временно недоступен</string>
+    <string name="search_error_input">Введите от 1 до 500 символов</string>
+    <string name="search_error_location">Нужен доступ к геопозиции</string>
+    <string name="search_error_unknown">Что-то пошло не так</string>
+    <string name="point_distance">%1$d м</string>
+    <string name="type_toilet">Туалет</string>
+    <string name="type_bench">Лавка</string>
+    <string name="type_trash_bin">Урна</string>
+    <string name="type_drinking_water">Питьевая вода</string>
+    <string name="type_changing_table">Пеленальный столик</string>
+    <string name="type_ramp">Пандус</string>
+    <string name="filter_shade">В тени</string>
+</resources>

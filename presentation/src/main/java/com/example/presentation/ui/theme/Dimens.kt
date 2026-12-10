@@ -1,4 +1,4 @@
-package com.example.mymap.ui.theme
+package com.example.presentation.ui.theme
 
 import androidx.compose.ui.unit.dp
 
@@ -30,4 +30,5 @@ object ComponentSize {
     val pointCardMinHeight = 88.dp
     val bottomNavHeight = 64.dp
     val topAppBarHeight = 56.dp
+    val emergencyHeight = 64.dp
 }

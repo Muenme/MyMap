@@ -17,31 +17,34 @@ class SessionManager(
     private val mutex = Mutex()
 
     /** Текущий access-токен. Если сессии нет, создает анонимную. */
-    suspend fun accessToken(): String = mutex.withLock {
-        storage.accessToken ?: signUp()
-    }
+    suspend fun accessToken(): String =
+        mutex.withLock {
+            storage.accessToken ?: signUp()
+        }
 
     /**
      * Вызывается после 401 с токеном [failedToken].
      * Возвращает новый токен или null, если сессию восстановить не удалось.
      */
-    suspend fun recover(failedToken: String): String? = mutex.withLock {
-        val current = storage.accessToken
-        // Другой запрос уже обновил токен, повторно обращаться не нужно.
-        if (current != null && current != failedToken) return@withLock current
+    suspend fun recover(failedToken: String): String? =
+        mutex.withLock {
+            val current = storage.accessToken
+            // Другой запрос уже обновил токен, повторно обращаться не нужно.
+            if (current != null && current != failedToken) return@withLock current
 
-        val refreshed = storage.refreshToken?.let { token ->
-            runCatching {
-                authApi.refresh(apiKey, "refresh_token", RefreshRequest(token))
-            }.getOrNull()
+            val refreshed =
+                storage.refreshToken?.let { token ->
+                    runCatching {
+                        authApi.refresh(apiKey, "refresh_token", RefreshRequest(token))
+                    }.getOrNull()
+                }
+            if (refreshed != null) {
+                save(refreshed)
+                refreshed.accessToken
+            } else {
+                runCatching { signUp() }.getOrNull()
+            }
         }
-        if (refreshed != null) {
-            save(refreshed)
-            refreshed.accessToken
-        } else {
-            runCatching { signUp() }.getOrNull()
-        }
-    }
 
     private suspend fun signUp(): String {
         val tokens = authApi.signup(apiKey, SignupRequest(SignupData(storage.deviceId)))

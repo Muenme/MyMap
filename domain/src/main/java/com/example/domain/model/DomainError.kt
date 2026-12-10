@@ -12,10 +12,15 @@ sealed interface DomainError {
     data object Unauthorized : DomainError
 
     /** Ошибка ввода: VALIDATION_ERROR или RADIUS_TOO_LARGE. */
-    data class InvalidInput(val message: String) : DomainError
+    data class InvalidInput(
+        val message: String,
+    ) : DomainError
 
     /** Ошибка на стороне сервера. [requestId] нужен для поиска в логах. */
-    data class Server(val httpCode: Int, val requestId: String?) : DomainError
+    data class Server(
+        val httpCode: Int,
+        val requestId: String?,
+    ) : DomainError
 
     /** Объект не найден. */
     data object NotFound : DomainError
