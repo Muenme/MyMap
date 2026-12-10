@@ -2,10 +2,11 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.library)
 }
-val localProps = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
+val localProps =
+    Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
 android {
     namespace = "com.example.data"
     compileSdk {
