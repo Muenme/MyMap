@@ -3,6 +3,7 @@ package com.example.data.mapper
 import com.example.data.remote.dto.PointDto
 import com.example.domain.model.GeoPoint
 import com.example.domain.model.Point
+import com.example.domain.model.PointSource
 import com.example.domain.model.PointAttribute
 import com.example.domain.model.PointType
 import kotlin.math.roundToInt
@@ -17,6 +18,7 @@ fun PointDto.toDomainOrNull(): Point? {
         location = GeoPoint(lat = lat, lng = lng),
         distanceMeters = distanceM.roundToInt(),
         lastVerifiedAt = lastVerifiedAt,
+        source = PointSource.SERVER,
         attributes =
             attributes
                 .orEmpty()

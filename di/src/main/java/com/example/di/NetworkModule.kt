@@ -10,7 +10,6 @@ import com.example.data.remote.ComfortMapApi
 import com.example.data.remote.RequestLogInterceptor
 import com.example.data.remote.SupabaseAuthApi
 import com.example.data.repository.PointRepositoryImpl
-import com.example.data.repository.SearchRepositoryImpl
 import com.example.domain.repository.LocationProvider
 import com.example.domain.repository.PointRepository
 import com.example.domain.repository.SearchRepository
@@ -24,6 +23,9 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+import com.example.data.remote.OverpassApi
+import com.example.data.local.PointCache
+import com.example.data.repository.SearchRepositoryImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -71,15 +73,33 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun providePointRepository(api: ComfortMapApi): PointRepository = PointRepositoryImpl(api)
+    fun providePointRepository(
+        api: ComfortMapApi,
+        overpass: OverpassApi,
+        cache: PointCache,
+    ): PointRepository = PointRepositoryImpl(api, overpass, cache)
 
     @Provides
     @Singleton
-    fun provideSearchRepository(api: ComfortMapApi): SearchRepository = SearchRepositoryImpl(api)
+    fun provideSearchRepository(api: ComfortMapApi): SearchRepository =
+        SearchRepositoryImpl(api)
 
     @Provides
     @Singleton
     fun provideLocationProvider(): LocationProvider = FixedLocationProvider()
 
+    @Provides
+    @Singleton
+    fun provideOverpassApi(): OverpassApi = Retrofit.Builder()
+        .baseUrl("https://overpass-api.de/")
+        .client(
+            OkHttpClient.Builder()
+                .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .build(),
+        )
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+        .create(OverpassApi::class.java)
     private const val TIMEOUT_SECONDS = 15L
 }

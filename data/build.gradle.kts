@@ -1,6 +1,7 @@
 import java.util.Properties
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
 }
 val localProps =
     Properties().apply {
@@ -45,4 +46,7 @@ dependencies {
     implementation(libs.security.crypto)
     implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
+
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
 }

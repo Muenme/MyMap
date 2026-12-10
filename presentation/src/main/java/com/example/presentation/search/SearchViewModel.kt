@@ -69,18 +69,18 @@ class SearchViewModel
                 }
             return when (val result = searchPoints(raw, location)) {
                 is DomainResult.Failure -> SearchUiState.Error(result.error)
-                is DomainResult.Success -> result.data.points.toState()
+                is DomainResult.Success -> result.data.points.toState(result.data.isFromCache)
             }
         }
 
         private suspend fun loadEmergency(): SearchUiState =
             when (val result = emergencyToilet()) {
                 is DomainResult.Failure -> SearchUiState.Error(result.error)
-                is DomainResult.Success -> result.data.toState()
+                is DomainResult.Success -> result.data.points.toState(result.data.isFromCache)
             }
 
-        private fun List<Point>.toState(): SearchUiState = if (isEmpty()) SearchUiState.Empty else SearchUiState.Content(this)
-
+        private fun List<Point>.toState(isFromCache: Boolean): SearchUiState =
+            if (isEmpty()) SearchUiState.Empty else SearchUiState.Content(this, isFromCache)
         private sealed interface Request {
             data class Text(
                 val raw: String,
