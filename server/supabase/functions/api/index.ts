@@ -345,11 +345,12 @@ app.post("/v1/internal/osm-sync", async (c) => {
     return c.json(result);
   } catch (e) {
     const msg = e instanceof OsmSyncError ? e.message : String(e);
+    const reason = safeReason(msg);
     logEvent("osm_sync_failed", {
       request_id: c.get("requestId"),
-      reason: safeReason(msg),
+      reason: reason,
     });
-    return apiError(c, 502, "INTERNAL_ERROR", "Синхронизация OSM не выполнена");
+    return apiError(c, 502, "INTERNAL_ERROR", "Синхронизация OSM не выполнена: " + reason);
   }
 });
 
