@@ -8,13 +8,16 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Call osm-sync
+      - name: Run OSM sync
         env:
           FUNCTION_URL: https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co/functions/v1/api
-          SYNC_TOKEN: ${{ secrets.OSM_SYNC_TOKEN }}
-          ANON_KEY: ${{ secrets.ANON_KEY }}
+          OSM_SYNC_TOKEN: ${{ secrets.OSM_SYNC_TOKEN }}
         run: |
-          curl -fsS -X POST "$FUNCTION_URL/v1/internal/osm-sync" \
-            -H "X-Sync-Token: $SYNC_TOKEN" \
-            -H "Authorization: Bearer $ANON_KEY" \
-            -H "apikey: $ANON_KEY"
+          out=$(curl -sS -m 300 -D headers.txt -o resp.txt -w "%{http_code} %{time_total}" -X POST "$FUNCTION_URL/v1/internal/osm-sync" -H "X-Sync-Token: $OSM_SYNC_TOKEN")
+          code=${out%% *}
+          echo "HTTP $code, time=${out##* }s"
+          grep -iE '^(sb-error-code|x-request-id|content-type)' headers.txt || true
+          echo "--- body ---"
+          cat resp.txt
+          echo
+          test "$code" -lt 300
