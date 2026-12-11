@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+const OVERPASS_URL = "https://maps.vk.com/osm/tools/overpass/api/interpreter";
 // Район MVP: south,west,north,east. Примерно 5 x 4 км вокруг центра.
 const BBOX = "55.73,37.58,55.78,37.65";
 const QUERY = `[out:json][timeout:25];
