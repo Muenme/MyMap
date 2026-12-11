@@ -21,7 +21,12 @@ fun overpassQuery(location: GeoPoint, radiusM: Int): String = """
 
 data class OverpassResponse(
     val elements: List<OverpassElement>?,
+    val remark: String?,
+    val error: String? = null,
 )
+
+/** Overpass ответил HTTP 200, но вместо данных вернул текст ошибки (например, бан). */
+class OverpassRejectedException(message: String) : Exception(message)
 
 data class OverpassElement(
     val type: String?,

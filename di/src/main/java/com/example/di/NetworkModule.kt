@@ -94,6 +94,10 @@ object NetworkModule {
         .baseUrl("https://overpass-api.de/")
         .client(
             OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    val response = chain.proceed(chain.request())
+                    response
+                }
                 .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .build(),

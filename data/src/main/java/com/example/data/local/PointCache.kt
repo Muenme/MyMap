@@ -25,14 +25,10 @@ class PointCache(private val dao: PointDao) {
                 )
             },
         )
-        //Логи
-        android.util.Log.d("CacheCheck", "save: ${points.size} points")
     }
     /** Точки из кеша в радиусе [radiusM] от [origin], расстояние пересчитывается от текущей позиции. */
     suspend fun nearby(origin: GeoPoint, radiusM: Double): List<Point> {
         val all = dao.getAll()
-        //Логи
-        android.util.Log.d("CacheCheck", "db rows: ${all.size}")
         return all
             .map { it.toDomain() }
             .map { point -> point.copy(distanceMeters = point.location.distanceTo(origin).roundToInt()) }
