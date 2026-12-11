@@ -48,6 +48,7 @@ function apiError(
   code: string,
   message: string,
   details: Record<string, unknown> | null = null,
+  reason: safeReason(msg),
 ) {
   const requestId = c.get("requestId") ?? "req_unknown";
 
