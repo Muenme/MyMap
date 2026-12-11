@@ -13,21 +13,24 @@ class EmergencyToiletUseCase(
     private val pointRepository: PointRepository,
 ) {
     suspend operator fun invoke(): DomainResult<NearbyPoints> {
-        val location = when (val result = locationProvider.currentLocation()) {
-            is DomainResult.Failure -> return result
-            is DomainResult.Success -> result.data
-        }
+        val location =
+            when (val result = locationProvider.currentLocation()) {
+                is DomainResult.Failure -> return result
+                is DomainResult.Success -> result.data
+            }
 
         return when (val result = pointRepository.nearby(location, SearchRadius(SearchRadius.DEFAULT))) {
             is DomainResult.Failure -> result
-            is DomainResult.Success -> DomainResult.Success(
-                NearbyPoints(
-                    points = result.data.points
-                        .filter { it.type == PointType.TOILET }
-                        .sortedBy { it.distanceMeters },
-                    isFromCache = result.data.isFromCache,
-                ),
-            )
+            is DomainResult.Success ->
+                DomainResult.Success(
+                    NearbyPoints(
+                        points =
+                            result.data.points
+                                .filter { it.type == PointType.TOILET }
+                                .sortedBy { it.distanceMeters },
+                        isFromCache = result.data.isFromCache,
+                    ),
+                )
         }
     }
 }

@@ -11,10 +11,11 @@ object PointMerger {
     fun merge(points: List<Point>): List<Point> {
         val kept = mutableListOf<Point>()
         for (candidate in points) {
-            val isDuplicate = kept.any { existing ->
-                existing.type == candidate.type &&
+            val isDuplicate =
+                kept.any { existing ->
+                    existing.type == candidate.type &&
                         existing.location.distanceTo(candidate.location) < DUPLICATE_RADIUS_M
-            }
+                }
             if (!isDuplicate) kept += candidate
         }
         return kept

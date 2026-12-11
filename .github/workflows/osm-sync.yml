@@ -1,0 +1,20 @@
+name: osm-sync
+on:
+  schedule:
+    - cron: "20 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call osm-sync
+        env:
+          FUNCTION_URL: https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co/functions/v1/api
+          SYNC_TOKEN: ${{ secrets.OSM_SYNC_TOKEN }}
+          ANON_KEY: ${{ secrets.ANON_KEY }}
+        run: |
+          curl -fsS -X POST "$FUNCTION_URL/v1/internal/osm-sync" \
+            -H "X-Sync-Token: $SYNC_TOKEN" \
+            -H "Authorization: Bearer $ANON_KEY" \
+            -H "apikey: $ANON_KEY"

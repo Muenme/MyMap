@@ -10,6 +10,6 @@ interface PointRepository {
     /** Сервер не фильтрует по типу, фильтрация делается в use case. */
     suspend fun nearby(
         location: GeoPoint,
-        radius: SearchRadius
+        radius: SearchRadius,
     ): DomainResult<NearbyPoints>
 }
