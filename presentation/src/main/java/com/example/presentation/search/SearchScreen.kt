@@ -206,10 +206,11 @@ fun SearchScreen(
 
                         Column(modifier = Modifier.fillMaxSize()) {
                             Text(
-                                text = stringResource(
-                                    R.string.search_found_count,
-                                    current.points.size
-                                ),
+                                text =
+                                    stringResource(
+                                        R.string.search_found_count,
+                                        current.points.size,
+                                    ),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

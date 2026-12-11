@@ -81,6 +81,7 @@ class SearchViewModel
 
         private fun List<Point>.toState(isFromCache: Boolean): SearchUiState =
             if (isEmpty()) SearchUiState.Empty else SearchUiState.Content(this, isFromCache)
+
         private sealed interface Request {
             data class Text(
                 val raw: String,

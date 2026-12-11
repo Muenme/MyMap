@@ -5,6 +5,7 @@ import { getGigaToken, askGiga, type ChatMessage } from "./gigachat.ts";
 import { parseLlmJson, validateLlmResult } from "./llm_validate.ts";
 import { parseByRules, TYPE_VALUES, ATTR_VALUES, type Parsed } from "./parse.ts";
 import { logEvent, safeReason } from "./logger.ts";
+import { syncOsm, nearbyOsmPoints, OsmSyncError } from "./osm_points.ts";
 
 // Функция вызывается по адресу /functions/v1/api/..., поэтому префикс «/api»
 type Env = { Variables: { requestId: string } };
@@ -160,7 +161,8 @@ app.get("/v1/points", async (c) => {
   }
 
   // Приводим поля к формату спецификации
-  const items = rows.map((r: any) => ({
+  // Пользовательские точки из нашей базы
+  const serverItems = rows.map((r: any) => ({
     id: r.point_id,
     type: r.point_type,
     name: r.point_name,
@@ -169,9 +171,21 @@ app.get("/v1/points", async (c) => {
     distance_m: Math.round(r.distance_m),
     last_verified_at: r.last_verified_at,
     attributes: attributesByPoint.get(r.point_id) ?? [],
+    source: "SERVER",
   }));
 
-  return c.json({ data: items, next_cursor: null });
+  // Точки OSM из osm_points. Если чтение упало, отдаем только пользовательские точки.
+  let osmItems: unknown[] = [];
+  try {
+    osmItems = await nearbyOsmPoints(admin, lat, lng, radius);
+  } catch (e) {
+    logEvent("osm_read_failed", {
+      request_id: c.get("requestId"),
+      reason: safeReason(String(e)),
+    });
+  }
+
+  return c.json({ data: [...serverItems, ...osmItems], next_cursor: null });
 });
 
 //me
@@ -316,6 +330,26 @@ app.post("/v1/search/parse", async (c) => {
     fallback: nothingFound,
     llm_limited: llm.limited,
   });
+});
+
+app.post("/v1/internal/osm-sync", async (c) => {
+  const expected = Deno.env.get("OSM_SYNC_TOKEN");
+  const given = c.req.header("X-Sync-Token") ?? "";
+  if (!expected || given !== expected) {
+    return apiError(c, 401, "AUTH_TOKEN_INVALID", "Неверный токен синхронизации");
+  }
+  try {
+    const result = await syncOsm(admin);
+    logEvent("osm_sync", { request_id: c.get("requestId"), synced: result.synced });
+    return c.json(result);
+  } catch (e) {
+    const msg = e instanceof OsmSyncError ? e.message : String(e);
+    logEvent("osm_sync_failed", {
+      request_id: c.get("requestId"),
+      reason: safeReason(msg),
+    });
+    return apiError(c, 502, "INTERNAL_ERROR", "Синхронизация OSM не выполнена");
+  }
 });
 
 app.notFound((c) => apiError(c, 404, "NOT_FOUND", "Маршрут не найден"));

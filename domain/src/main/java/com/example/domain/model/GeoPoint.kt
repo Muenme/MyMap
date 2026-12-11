@@ -18,7 +18,8 @@ data class GeoPoint(
     fun distanceTo(other: GeoPoint): Double {
         val dLat = (other.lat - lat).toRadians()
         val dLng = (other.lng - lng).toRadians()
-        val a = sin(dLat / 2).pow(2) +
+        val a =
+            sin(dLat / 2).pow(2) +
                 cos(lat.toRadians()) * cos(other.lat.toRadians()) * sin(dLng / 2).pow(2)
         return 2 * EARTH_RADIUS_M * asin(sqrt(a))
     }
