@@ -13,8 +13,13 @@ interface OverpassApi {
 }
 
 /** Запрос узлов OSM нужных типов в радиусе [radiusM] от [location]. */
+//fun overpassQuery(location: GeoPoint, radiusM: Int): String = """
+//    [out:json][timeout:15];
+//    node(around:$radiusM,${location.lat},${location.lng})["amenity"~"toilets|bench|waste_basket|drinking_water"];
+//    out body;
+//""".trimIndent()
 fun overpassQuery(location: GeoPoint, radiusM: Int): String = """
-    [out:json][timeout:15];
+    [out:json][timeout:10];
     node(around:$radiusM,${location.lat},${location.lng})["amenity"~"toilets|bench|waste_basket|drinking_water"];
     out body;
 """.trimIndent()

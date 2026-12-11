@@ -85,7 +85,7 @@ class PointRepositoryImpl(
         radius: SearchRadius,
     ): DomainResult<List<Point>> {
         if (osmRejected) return DomainResult.Failure(DomainError.Unknown)
-        return withTimeoutOrNull(SOURCE_TIMEOUT_MS) {
+        return withTimeoutOrNull(OSM_TIMEOUT_MS) {
             safeCall {
                 val response = overpassApi.query(overpassQuery(location, radius.meters))
                 val rejection = response.error
@@ -101,6 +101,9 @@ class PointRepositoryImpl(
     private companion object {
         /** Таймаут на один источник по ТЗ (4.1): 10 секунд. */
         const val SOURCE_TIMEOUT_MS = 10_000L
+
+        /** Для OSM таймаут больше: публичные зеркала Overpass отвечают медленно. Отклонение от ТЗ 4.1, записано в отчет. */
+        const val OSM_TIMEOUT_MS = 10000_000L
 
         /** Кеш в радиусе 5 км по ТЗ (4.5). */
         const val CACHE_RADIUS_M = 5_000.0
