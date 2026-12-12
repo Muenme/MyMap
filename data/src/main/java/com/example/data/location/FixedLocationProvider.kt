@@ -9,5 +9,6 @@ import com.example.domain.repository.LocationProvider
  * Координаты поставь рядом с одной из 5 тестовых точек из таблицы points.
  */
 class FixedLocationProvider : LocationProvider {
-    override suspend fun currentLocation(): DomainResult<GeoPoint> = DomainResult.Success(GeoPoint(lat = 59.9265, lng = 30.3616))
+    //override suspend fun currentLocation(): DomainResult<GeoPoint> = DomainResult.Success(GeoPoint(lat = 55.755, lng = 37.615))//Москва
+    override suspend fun currentLocation(): DomainResult<GeoPoint> = DomainResult.Success(GeoPoint(lat = 59.9265, lng = 30.3616))//Питер
 }
