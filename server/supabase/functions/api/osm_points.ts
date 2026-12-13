@@ -7,7 +7,7 @@ const OVERPASS_URLS = [
   "https://maps.vk.com/osm/tools/overpass/api/interpreter",
 ];
 // Район MVP: south,west,north,east. Примерно 5 x 4 км вокруг центра.
-const BBOX = "55.73,37.58,55.78,37.65";
+const BBOX = "56.302,43.971,56.352,44.041";
 const QUERY = `[out:json][timeout:25];
 nwr["amenity"~"toilets|bench|waste_basket|drinking_water"](${BBOX});
 out center;`;
