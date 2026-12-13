@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -38,6 +39,7 @@ import com.example.presentation.ui.theme.MapColors
 import com.example.presentation.ui.theme.OnMapMarker
 import com.example.presentation.ui.theme.Radius
 import com.example.presentation.ui.theme.Spacing
+import androidx.compose.foundation.Image
 
 /** Карточка точки в списке: цветной кружок с типом, название и расстояние. */
 @Composable
@@ -78,14 +80,15 @@ fun PointCard(
             Box(
                 modifier =
                     Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .background(point.type.color(dark), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = typeName.take(1),
-                    color = OnMapMarker,
-                    style = MaterialTheme.typography.titleMedium,
+                Icon(
+                    painter = painterResource(point.type.iconRes()),
+                    contentDescription = null,
+                    tint = OnMapMarker,
+                    modifier = Modifier.size(24.dp),
                 )
             }
             Spacer(modifier = Modifier.width(Spacing.md))
@@ -106,6 +109,15 @@ fun PointCard(
         }
     }
 }
+private fun PointType.iconRes(): Int =
+    when (this) {
+        PointType.TOILET -> R.drawable.ic_point_toilet
+        PointType.BENCH -> R.drawable.ic_point_bench
+        PointType.TRASH_BIN -> R.drawable.ic_point_trash_bin
+        PointType.DRINKING_WATER -> R.drawable.ic_point_drinking_water
+        PointType.CHANGING_TABLE -> R.drawable.ic_point_changing_table
+        PointType.RAMP -> R.drawable.ic_point_ramp
+    }
 
 private fun PointType.labelRes(): Int =
     when (this) {
