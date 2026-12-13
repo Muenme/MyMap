@@ -14,7 +14,7 @@ fun PointDto.toDomainOrNull(): Point? {
     return Point(
         id = id,
         type = pointType,
-        name = name,
+        name = name.orEmpty(),
         location = GeoPoint(lat = lat, lng = lng),
         distanceMeters = distanceM.roundToInt(),
         lastVerifiedAt = lastVerifiedAt,
