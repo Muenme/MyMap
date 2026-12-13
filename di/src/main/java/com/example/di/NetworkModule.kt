@@ -5,6 +5,7 @@ import com.example.data.BuildConfig
 import com.example.data.auth.AuthInterceptor
 import com.example.data.auth.SessionManager
 import com.example.data.auth.TokenStorage
+import com.example.data.local.PointCache
 import com.example.data.location.FixedLocationProvider
 import com.example.data.remote.ComfortMapApi
 import com.example.data.remote.RequestLogInterceptor
@@ -71,7 +72,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun providePointRepository(api: ComfortMapApi): PointRepository = PointRepositoryImpl(api)
+    fun providePointRepository(
+        api: ComfortMapApi,
+        cache: PointCache,
+    ): PointRepository = PointRepositoryImpl(api, cache)
 
     @Provides
     @Singleton

@@ -12,6 +12,7 @@ sealed interface SearchUiState {
 
     data class Content(
         val points: List<Point>,
+        val isFromCache: Boolean,
     ) : SearchUiState
 
     data object Empty : SearchUiState

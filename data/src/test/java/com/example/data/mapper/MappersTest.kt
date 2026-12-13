@@ -5,6 +5,7 @@ import com.example.data.remote.dto.PointDto
 import com.example.domain.model.PointAttribute
 import com.example.domain.model.PointType
 import com.example.domain.model.SearchRadius
+import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -85,5 +86,13 @@ class MappersTest {
                 lastVerifiedAt = null,
             )
         assertEquals(350, requireNotNull(dto.toDomainOrNull()).distanceMeters)
+    }
+
+    @Test
+    fun `point with null name maps without exception`() {
+        val json = """{"id":"node/1","type":"TOILET","name":null,"lat":55.75,"lng":37.61,"distance_m":100,"last_verified_at":null,"attributes":[],"source":"OSM"}"""
+        val dto = Gson().fromJson(json, PointDto::class.java)
+        val point = requireNotNull(dto.toDomainOrNull())
+        assertEquals("", point.name)
     }
 }

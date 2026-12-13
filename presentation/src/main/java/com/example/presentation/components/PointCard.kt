@@ -43,6 +43,8 @@ fun PointCard(
 ) {
     val dark = isSystemInDarkTheme()
     val typeName = stringResource(point.type.labelRes())
+    val hasName = point.name.isNotBlank()
+    val title = if (hasName) point.name else typeName
 
     Card(
         modifier =
@@ -71,22 +73,18 @@ fun PointCard(
             Spacer(modifier = Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = point.name,
+                    text = title,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val distanceText = stringResource(R.string.point_distance, point.distanceMeters)
                 Text(
-                    text = "${stringResource(R.string.point_distance, point.distanceMeters)} · $typeName",
+                    text = if (hasName) "$distanceText · $typeName" else distanceText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(
-                imageVector = Icons.Default.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

@@ -11,4 +11,5 @@ data class Point(
     val lastVerifiedAt: String?,
     /** Атрибуты точки из ответа сервера. Пусто, если сервер их не отдал. */
     val attributes: Set<PointAttribute> = emptySet(),
+    val source: PointSource = PointSource.SERVER,
 )

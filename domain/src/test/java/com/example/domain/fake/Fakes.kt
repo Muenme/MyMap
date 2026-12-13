@@ -2,6 +2,7 @@ package com.example.domain.fake
 
 import com.example.domain.model.DomainResult
 import com.example.domain.model.GeoPoint
+import com.example.domain.model.NearbyPoints
 import com.example.domain.model.ParsedSearch
 import com.example.domain.model.Point
 import com.example.domain.model.PointType
@@ -23,18 +24,20 @@ class FakeSearchRepository(
 }
 
 class FakePointRepository(
-    var result: DomainResult<List<Point>>,
+    var result: DomainResult<NearbyPoints>,
 ) : PointRepository {
     var lastRadius: SearchRadius? = null
 
     override suspend fun nearby(
         location: GeoPoint,
         radius: SearchRadius,
-    ): DomainResult<List<Point>> {
+    ): DomainResult<NearbyPoints> {
         lastRadius = radius
         return result
     }
 }
+
+fun nearbyOk(points: List<Point>): DomainResult<NearbyPoints> = DomainResult.Success(NearbyPoints(points, isFromCache = false))
 
 class FakeLocationProvider(
     var result: DomainResult<GeoPoint>,

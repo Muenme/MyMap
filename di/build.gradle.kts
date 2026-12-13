@@ -38,4 +38,6 @@ dependencies {
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp)
+
+    implementation(libs.room.runtime)
 }

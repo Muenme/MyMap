@@ -4,6 +4,7 @@ import com.example.data.remote.dto.PointDto
 import com.example.domain.model.GeoPoint
 import com.example.domain.model.Point
 import com.example.domain.model.PointAttribute
+import com.example.domain.model.PointSource
 import com.example.domain.model.PointType
 import kotlin.math.roundToInt
 
@@ -13,10 +14,11 @@ fun PointDto.toDomainOrNull(): Point? {
     return Point(
         id = id,
         type = pointType,
-        name = name,
+        name = name.orEmpty(),
         location = GeoPoint(lat = lat, lng = lng),
         distanceMeters = distanceM.roundToInt(),
         lastVerifiedAt = lastVerifiedAt,
+        source = if (this.source == "OSM") PointSource.OSM else PointSource.SERVER,
         attributes =
             attributes
                 .orEmpty()
