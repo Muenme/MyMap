@@ -8,6 +8,7 @@ import com.example.domain.fake.point
 import com.example.domain.fake.testLocation
 import com.example.domain.model.DomainError
 import com.example.domain.model.DomainResult
+import com.example.domain.model.GeoPoint
 import com.example.domain.model.PointType
 import com.example.domain.model.SearchRadius
 import kotlinx.coroutines.runBlocking
@@ -88,7 +89,21 @@ class SearchPointsUseCaseTest {
         }
 
     @Test
-    fun `parse error is returned as is`() =
+    fun `parse server error is returned as is`() =
+        runBlockingTest {
+            val error = DomainError.Server(httpCode = 500, requestId = null)
+            val search = FakeSearchRepository(DomainResult.Failure(error))
+            val points = FakePointRepository(nearbyOk(emptyList()))
+            val useCase = SearchPointsUseCase(search, points)
+
+            val result = useCase("туалет", testLocation)
+
+            assertEquals(DomainResult.Failure(error), result)
+            assertEquals(null, points.lastRadius)
+        }
+
+    @Test
+    fun `parse network error falls back to cache with default radius`() =
         runBlockingTest {
             val search = FakeSearchRepository(DomainResult.Failure(DomainError.NoNetwork))
             val points = FakePointRepository(nearbyOk(emptyList()))
@@ -96,7 +111,41 @@ class SearchPointsUseCaseTest {
 
             val result = useCase("туалет", testLocation)
 
+            assertEquals(SearchRadius(SearchRadius.DEFAULT), points.lastRadius)
+            assertEquals(true, (result as DomainResult.Success).data.parsed.isFallback)
+        }
+
+    @Test
+    fun `network failure on parse falls back to nearby cache points`() =
+        runBlockingTest {
+            val search = FakeSearchRepository(DomainResult.Failure(DomainError.NoNetwork))
+            val points =
+                FakePointRepository(
+                    nearbyOk(
+                        listOf(
+                            point("a", PointType.TOILET, 300),
+                            point("b", PointType.BENCH, 100),
+                        ),
+                    ),
+                )
+            val useCase = SearchPointsUseCase(search, points)
+
+            val data = (useCase("туалет", GeoPoint(lat = 55.755, lng = 37.615)) as DomainResult.Success).data
+
+            assertEquals(true, data.parsed.isFallback)
+            assertEquals(null, data.parsed.type)
+            assertEquals(listOf("b", "a"), data.points.map { it.id })
+        }
+
+    @Test
+    fun `offline with empty cache returns failure`() =
+        runBlockingTest {
+            val search = FakeSearchRepository(DomainResult.Failure(DomainError.NoNetwork))
+            val points = FakePointRepository(DomainResult.Failure(DomainError.NoNetwork))
+            val useCase = SearchPointsUseCase(search, points)
+
+            val result = useCase("туалет", testLocation)
+
             assertEquals(DomainResult.Failure(DomainError.NoNetwork), result)
-            assertEquals(null, points.lastRadius)
         }
 }

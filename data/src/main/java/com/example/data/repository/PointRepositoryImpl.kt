@@ -29,6 +29,7 @@ class PointRepositoryImpl(
     ): DomainResult<NearbyPoints> {
         val server = loadFromServer(location, radius)
 
+        android.util.Log.d("Sources", "req lat=${location.lat} lng=${location.lng} r=${radius.meters}")
         android.util.Log.d("Sources", "server=${describeSource(server)}")
 
         return when (server) {
@@ -42,6 +43,7 @@ class PointRepositoryImpl(
             }
             is DomainResult.Failure -> {
                 val cached = cache.nearby(location, CACHE_RADIUS_M)
+                android.util.Log.d("Sources", "cache=${cached.size}")
                 if (cached.isNotEmpty()) {
                     DomainResult.Success(NearbyPoints(cached, isFromCache = true))
                 } else {
