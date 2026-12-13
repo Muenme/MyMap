@@ -16,12 +16,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,6 +32,8 @@ import com.example.domain.model.Point
 import com.example.domain.model.PointType
 import com.example.presentation.R
 import com.example.presentation.ui.theme.ComponentSize
+import com.example.presentation.ui.theme.DarkSurface
+import com.example.presentation.ui.theme.LightSurface
 import com.example.presentation.ui.theme.MapColors
 import com.example.presentation.ui.theme.OnMapMarker
 import com.example.presentation.ui.theme.Radius
@@ -46,12 +50,26 @@ fun PointCard(
     val hasName = point.name.isNotBlank()
     val title = if (hasName) point.name else typeName
 
+    val cardShape = RoundedCornerShape(Radius.lg)
+    val shadowColor = Color.Black.copy(alpha = 0.4f)
+
     Card(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = ComponentSize.pointCardMinHeight),
-        shape = RoundedCornerShape(Radius.lg),
+                .heightIn(min = ComponentSize.pointCardMinHeight)
+                .shadow(
+                    elevation = 8.dp,
+                    shape = cardShape,
+                    ambientColor = shadowColor,
+                    spotColor = shadowColor,
+                ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (dark) DarkSurface else LightSurface,
+            ),
+        shape = cardShape,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(
             modifier = Modifier.padding(Spacing.md),
