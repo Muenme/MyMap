@@ -53,8 +53,8 @@ fun PointCard(
     val title = if (hasName) point.name else typeName
 
     val cardShape = RoundedCornerShape(Radius.lg)
-    val shadowColor = Color.Black.copy(alpha = 0.4f)
-
+    val shadowColor =
+        if (dark) Color.White.copy(alpha = 0.4f) else Color.Black.copy(alpha = 0.4f)
     Card(
         modifier =
             modifier
