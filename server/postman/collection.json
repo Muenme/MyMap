@@ -150,23 +150,23 @@
         },
         {
           "name": "06 radius empty",
-          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=59.9&lng=30.3&radius=" }
+          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=56.327155&lng=44.0063196&radius=" }
         },
         {
           "name": "07 radius abc",
-          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=59.9&lng=30.3&radius=abc" }
+          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=56.327155&lng=44.0063196&radius=abc" }
         },
         {
           "name": "08 radius 0",
-          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=59.9&lng=30.3&radius=0" }
+          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=56.327155&lng=44.0063196&radius=0" }
         },
         {
           "name": "09 radius 8000",
-          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=59.9&lng=30.3&radius=8000" }
+          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=56.327155&lng=44.0063196&radius=8000" }
         },
         {
           "name": "10 points ok",
-          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=59.9265&lng=30.3616&radius=1000" }
+          "request": { "method": "GET", "header": [], "url": "{{host}}/functions/v1/api/v1/points?lat=56.327155&lng=44.0063196&radius=1000" }
         },
         {
           "name": "11 bad token",
@@ -175,7 +175,7 @@
             "header": [
               { "key": "Authorization", "value": "Bearer abc" }
             ],
-            "url": "{{host}}/functions/v1/api/v1/points?lat=59.9265&lng=30.3616&radius=1000"
+            "url": "{{host}}/functions/v1/api/v1/points?lat=56.327155&lng=44.0063196&radius=1000"
           }
         }
       ]
