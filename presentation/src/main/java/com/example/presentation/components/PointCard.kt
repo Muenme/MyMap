@@ -16,13 +16,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,10 +33,13 @@ import com.example.domain.model.Point
 import com.example.domain.model.PointType
 import com.example.presentation.R
 import com.example.presentation.ui.theme.ComponentSize
+import com.example.presentation.ui.theme.DarkSurface
+import com.example.presentation.ui.theme.LightSurface
 import com.example.presentation.ui.theme.MapColors
 import com.example.presentation.ui.theme.OnMapMarker
 import com.example.presentation.ui.theme.Radius
 import com.example.presentation.ui.theme.Spacing
+import androidx.compose.foundation.Image
 
 /** Карточка точки в списке: цветной кружок с типом, название и расстояние. */
 @Composable
@@ -46,12 +52,26 @@ fun PointCard(
     val hasName = point.name.isNotBlank()
     val title = if (hasName) point.name else typeName
 
+    val cardShape = RoundedCornerShape(Radius.lg)
+    val shadowColor = Color.Black.copy(alpha = 0.4f)
+
     Card(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = ComponentSize.pointCardMinHeight),
-        shape = RoundedCornerShape(Radius.lg),
+                .heightIn(min = ComponentSize.pointCardMinHeight)
+                .shadow(
+                    elevation = 8.dp,
+                    shape = cardShape,
+                    ambientColor = shadowColor,
+                    spotColor = shadowColor,
+                ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (dark) DarkSurface else LightSurface,
+            ),
+        shape = cardShape,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(
             modifier = Modifier.padding(Spacing.md),
@@ -60,14 +80,15 @@ fun PointCard(
             Box(
                 modifier =
                     Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .background(point.type.color(dark), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = typeName.take(1),
-                    color = OnMapMarker,
-                    style = MaterialTheme.typography.titleMedium,
+                Icon(
+                    painter = painterResource(point.type.iconRes()),
+                    contentDescription = null,
+                    tint = OnMapMarker,
+                    modifier = Modifier.size(24.dp),
                 )
             }
             Spacer(modifier = Modifier.width(Spacing.md))
@@ -85,9 +106,25 @@ fun PointCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Spacer(modifier = Modifier.width(Spacing.md))
+            //TODO: заглушка. Заменить на отдельную карточку точки (переход на экран точки)
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
+private fun PointType.iconRes(): Int =
+    when (this) {
+        PointType.TOILET -> R.drawable.ic_point_toilet
+        PointType.BENCH -> R.drawable.ic_point_bench
+        PointType.TRASH_BIN -> R.drawable.ic_point_trash_bin
+        PointType.DRINKING_WATER -> R.drawable.ic_point_drinking_water
+        PointType.CHANGING_TABLE -> R.drawable.ic_point_changing_table
+        PointType.RAMP -> R.drawable.ic_point_ramp
+    }
 
 private fun PointType.labelRes(): Int =
     when (this) {

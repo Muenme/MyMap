@@ -217,7 +217,7 @@ fun SearchScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                             LazyColumn(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.md),
                             ) {
                                 items(current.points, key = { it.id }) { point ->
                                     PointCard(point = point)
