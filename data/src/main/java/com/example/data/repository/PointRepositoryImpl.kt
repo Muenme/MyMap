@@ -10,6 +10,7 @@ import com.example.domain.model.GeoPoint
 import com.example.domain.model.NearbyPoints
 import com.example.domain.model.Point
 import com.example.domain.model.PointMerger
+import com.example.domain.model.PointSource
 import com.example.domain.model.SearchRadius
 import com.example.domain.repository.PointRepository
 import kotlinx.coroutines.withTimeoutOrNull
@@ -33,6 +34,9 @@ class PointRepositoryImpl(
         return when (server) {
             is DomainResult.Success -> {
                 val merged = PointMerger.merge(server.data)
+                android.util.Log.d("Sources", "before merge: ${describeSource(server)}")
+                android.util.Log.d("Sources", "after merge: ${describeSource(DomainResult.Success(merged))}")
+                android.util.Log.d("Sources", "duplicates removed=${server.data.size - merged.size}")
                 cache.save(merged)
                 DomainResult.Success(NearbyPoints(merged.sortedBy { it.distanceMeters }, isFromCache = false))
             }
@@ -49,7 +53,14 @@ class PointRepositoryImpl(
 
     private fun describeSource(result: DomainResult<List<Point>>): String =
         when (result) {
-            is DomainResult.Success -> "ok ${result.data.size}"
+            is DomainResult.Success -> {
+                val bySource = result.data.groupingBy { it.source }.eachCount()
+                val byType = result.data.groupingBy { it.type.name }.eachCount()
+                "ok ${result.data.size} " +
+                        "SERVER=${bySource[PointSource.SERVER] ?: 0} " +
+                        "OSM=${bySource[PointSource.OSM] ?: 0} " +
+                        "types=$byType"
+            }
             is DomainResult.Failure -> "fail ${result.error::class.simpleName}"
         }
 
