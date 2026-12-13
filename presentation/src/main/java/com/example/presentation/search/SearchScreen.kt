@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.domain.model.DomainError
@@ -47,11 +49,47 @@ import com.example.presentation.ui.components.PrimaryButton
 import com.example.presentation.ui.theme.ComponentSize
 import com.example.presentation.ui.theme.Spacing
 
-/** Быстрый фильтр. Добавляет слово к тексту запроса, фильтрует сервер через разбор текста. */
-enum class QuickFilter(@StringRes val labelRes: Int, val queryWord: String) {
-    FREE(R.string.filter_free, "бесплатно"),
-    PAPER(R.string.filter_paper, "с бумагой"),
-    CHANGING_TABLE(R.string.filter_changing_table, "пеленальный"),
+/**
+ * Быстрый фильтр. Добавляет слово к тексту запроса, фильтрует сервер через разбор текста.
+ * allowedTypes: типы, для которых фильтр доступен.
+ */
+enum class QuickFilter(
+    @StringRes val labelRes: Int,
+    val queryWord: String,
+    private val allowedTypes: Set<TypeFilter>,
+) {
+    FREE(
+        R.string.filter_free,
+        "бесплатно",
+        setOf(TypeFilter.TOILET, TypeFilter.DRINKING_WATER, TypeFilter.CHANGING_TABLE),
+    ),
+    HAS_PAPER(
+        R.string.filter_paper,
+        "с бумагой",
+        setOf(TypeFilter.TOILET),
+    ),
+    IN_SHADE(
+        R.string.filter_shade,
+        "в тени",
+        setOf(TypeFilter.BENCH),
+    ),
+    ;
+
+    /** Доступен ли фильтр для выбранного типа. Без типа недоступен. */
+    fun isAvailableFor(type: TypeFilter?): Boolean = type != null && type in allowedTypes
+}
+
+/** Фильтр по типу точки. Слово добавляется к тексту запроса, разбирает его сервер. */
+enum class TypeFilter(
+    @StringRes val labelRes: Int,
+    val queryWord: String,
+) {
+    TOILET(R.string.type_toilet, "туалет"),
+    BENCH(R.string.type_bench, "лавка"),
+    TRASH_BIN(R.string.type_trash_bin, "урна"),
+    DRINKING_WATER(R.string.type_drinking_water, "фонтанчик"),
+    CHANGING_TABLE(R.string.type_changing_table, "пеленальный столик"),
+    RAMP(R.string.type_ramp, "пандус"),
 }
 
 /** Экран «Ближайшие туалеты» по макету Search. */
@@ -63,11 +101,17 @@ fun SearchScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var selected by rememberSaveable { mutableStateOf(setOf<QuickFilter>()) }
+    var selectedType by rememberSaveable { mutableStateOf<TypeFilter?>(null) }
 
-    fun submit(text: String, filters: Set<QuickFilter>) {
-        val full = (listOf(text.trim()) + filters.map { it.queryWord })
-            .filter { it.isNotBlank() }
-            .joinToString(" ")
+    fun submit(
+        text: String,
+        filters: Set<QuickFilter>,
+        type: TypeFilter?,
+    ) {
+        val full =
+            (listOf(text.trim(), type?.queryWord.orEmpty()) + filters.map { it.queryWord })
+                .filter { it.isNotBlank() }
+                .joinToString(" ")
         viewModel.search(full)
     }
 
@@ -75,10 +119,11 @@ fun SearchScreen(
         modifier = modifier,
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = Spacing.md),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(
@@ -105,7 +150,7 @@ fun SearchScreen(
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { submit(query, selected) }),
+                keyboardActions = KeyboardActions(onSearch = { submit(query, selected, selectedType) }),
             )
 
             Row(
@@ -116,9 +161,24 @@ fun SearchScreen(
                     CategoryChip(
                         label = stringResource(filter.labelRes),
                         selected = filter in selected,
+                        enabled = filter.isAvailableFor(selectedType),
                         onClick = {
-                            selected = if (filter in selected) selected - filter else selected + filter
-                            submit(query, selected)
+                            if (filter.isAvailableFor(selectedType)) {
+                                selected = if (filter in selected) selected - filter else selected + filter
+                                submit(query, selected, selectedType)
+                            }
+                        },
+                    )
+                }
+                TypeFilter.entries.forEach { type ->
+                    CategoryChip(
+                        label = stringResource(type.labelRes),
+                        selected = selectedType == type,
+                        onClick = {
+                            selectedType = if (selectedType == type) null else type
+                            // Снимаем быстрые фильтры, которые не подходят новому типу
+                            selected = selected.filter { it.isAvailableFor(selectedType) }.toSet()
+                            submit(query, selected, selectedType)
                         },
                     )
                 }
@@ -128,55 +188,74 @@ fun SearchScreen(
                 when (val current = state) {
                     SearchUiState.Idle -> CenterText(R.string.search_hint)
 
-                    SearchUiState.Loading -> CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                    )
+                    SearchUiState.Loading ->
+                        CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.Center),
+                        )
 
                     SearchUiState.Empty -> CenterText(R.string.search_nothing_found)
 
-                    is SearchUiState.Content -> Column(modifier = Modifier.fillMaxSize()) {
-                        Text(
-                            text = stringResource(R.string.search_found_count, current.points.size),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        LazyColumn(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                        ) {
-                            items(current.points, key = { it.id }) { point ->
-                                PointCard(point = point)
+                    is SearchUiState.Content -> {
+                        if (current.isFromCache) {
+                            Text(
+                                text = stringResource(R.string.offline_banner),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Text(
+                                text =
+                                    stringResource(
+                                        R.string.search_found_count,
+                                        current.points.size,
+                                    ),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LazyColumn(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                            ) {
+                                items(current.points, key = { it.id }) { point ->
+                                    PointCard(point = point)
+                                }
                             }
                         }
                     }
 
-                    is SearchUiState.Error -> Column(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    ) {
-                        Text(
-                            text = errorText(current.error),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        PrimaryButton(
-                            text = stringResource(R.string.search_retry),
-                            onClick = viewModel::retry,
-                        )
-                    }
+                    is SearchUiState.Error ->
+                        Column(
+                            modifier = Modifier.align(Alignment.Center),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            Text(
+                                text = errorText(current.error),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            PrimaryButton(
+                                text = stringResource(R.string.search_retry),
+                                onClick = viewModel::retry,
+                            )
+                        }
                 }
             }
 
             Button(
                 onClick = viewModel::emergency,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ComponentSize.emergencyHeight),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(ComponentSize.emergencyHeight),
                 shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
             ) {
                 Text(
                     text = stringResource(R.string.search_emergency),
@@ -188,7 +267,9 @@ fun SearchScreen(
 }
 
 @Composable
-private fun CenterText(@StringRes textRes: Int) {
+private fun CenterText(
+    @StringRes textRes: Int,
+) {
     Box(modifier = Modifier.fillMaxSize()) {
         Text(
             text = stringResource(textRes),
@@ -199,13 +280,14 @@ private fun CenterText(@StringRes textRes: Int) {
 }
 
 @Composable
-private fun errorText(error: DomainError): String = stringResource(
-    when (error) {
-        DomainError.NoNetwork -> R.string.search_error_network
-        DomainError.Timeout -> R.string.search_error_timeout
-        is DomainError.Server -> R.string.search_error_server
-        is DomainError.InvalidInput -> R.string.search_error_input
-        DomainError.LocationUnavailable -> R.string.search_error_location
-        DomainError.Unauthorized, DomainError.NotFound, DomainError.Unknown -> R.string.search_error_unknown
-    },
-)
+private fun errorText(error: DomainError): String =
+    stringResource(
+        when (error) {
+            DomainError.NoNetwork -> R.string.search_error_network
+            DomainError.Timeout -> R.string.search_error_timeout
+            is DomainError.Server -> R.string.search_error_server
+            is DomainError.InvalidInput -> R.string.search_error_input
+            DomainError.LocationUnavailable -> R.string.search_error_location
+            DomainError.Unauthorized, DomainError.NotFound, DomainError.Unknown -> R.string.search_error_unknown
+        },
+    )

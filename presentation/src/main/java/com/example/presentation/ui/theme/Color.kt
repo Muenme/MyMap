@@ -3,6 +3,7 @@ package com.example.presentation.ui.theme
 import androidx.compose.ui.graphics.Color
 
 val OnMapMarker = Color(0xFFFFFFFF)
+
 // Бренд, раздел 1.1
 val Primary = Color(0xFF2E7D32)
 val PrimaryDark = Color(0xFF1B5E20)

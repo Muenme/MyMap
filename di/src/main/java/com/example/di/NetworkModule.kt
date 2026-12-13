@@ -5,6 +5,7 @@ import com.example.data.BuildConfig
 import com.example.data.auth.AuthInterceptor
 import com.example.data.auth.SessionManager
 import com.example.data.auth.TokenStorage
+import com.example.data.local.PointCache
 import com.example.data.location.FixedLocationProvider
 import com.example.data.remote.ComfortMapApi
 import com.example.data.remote.RequestLogInterceptor
@@ -28,35 +29,40 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
     @Provides
     @Singleton
-    fun provideTokenStorage(@ApplicationContext context: Context): TokenStorage =
-        TokenStorage(context)
+    fun provideTokenStorage(
+        @ApplicationContext context: Context,
+    ): TokenStorage = TokenStorage(context)
 
     @Provides
     @Singleton
     fun provideSessionManager(storage: TokenStorage): SessionManager {
-        val authApi = Retrofit.Builder()
-            .baseUrl("${BuildConfig.SUPABASE_URL}/")
-            .client(OkHttpClient())
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(SupabaseAuthApi::class.java)
+        val authApi =
+            Retrofit
+                .Builder()
+                .baseUrl("${BuildConfig.SUPABASE_URL}/")
+                .client(OkHttpClient())
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .create(SupabaseAuthApi::class.java)
         return SessionManager(authApi, storage, BuildConfig.SUPABASE_ANON_KEY)
     }
 
     @Provides
     @Singleton
     fun provideComfortMapApi(session: SessionManager): ComfortMapApi {
-        val client = OkHttpClient.Builder()
-            .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .addInterceptor(AuthInterceptor(session))
-            .addInterceptor(RequestLogInterceptor())
-            .build()
-        return Retrofit.Builder()
+        val client =
+            OkHttpClient
+                .Builder()
+                .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .addInterceptor(AuthInterceptor(session))
+                .addInterceptor(RequestLogInterceptor())
+                .build()
+        return Retrofit
+            .Builder()
             .baseUrl("${BuildConfig.SUPABASE_URL}/functions/v1/api/")
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
@@ -66,7 +72,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun providePointRepository(api: ComfortMapApi): PointRepository = PointRepositoryImpl(api)
+    fun providePointRepository(
+        api: ComfortMapApi,
+        cache: PointCache,
+    ): PointRepository = PointRepositoryImpl(api, cache)
 
     @Provides
     @Singleton

@@ -1,12 +1,11 @@
 package com.example.domain.model
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ValueClassesTest {
-
     @Test
     fun `radius accepts bounds`() {
         assertEquals(100, SearchRadius(100).meters)

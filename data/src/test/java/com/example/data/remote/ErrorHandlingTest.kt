@@ -2,13 +2,12 @@ package com.example.data.remote
 
 import com.example.data.auth.UnauthorizedException
 import com.example.domain.model.DomainError
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.IOException
 import java.net.SocketTimeoutException
-import org.junit.Assert.assertEquals
 
 class ErrorHandlingTest {
-
     @Test
     fun `socket timeout maps to Timeout`() {
         assertEquals(DomainError.Timeout, SocketTimeoutException().toDomainError())

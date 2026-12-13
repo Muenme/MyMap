@@ -5,12 +5,12 @@ import com.example.data.remote.dto.PointDto
 import com.example.domain.model.PointAttribute
 import com.example.domain.model.PointType
 import com.example.domain.model.SearchRadius
+import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MappersTest {
-
     private fun parseResponse(
         type: String? = "TOILET",
         attributes: List<String>? = listOf("FREE", "UNKNOWN_ATTR"),
@@ -60,19 +60,39 @@ class MappersTest {
 
     @Test
     fun `point with unknown type is skipped`() {
-        val dto = PointDto(
-            id = "1", type = "SAUNA", name = "x", lat = 0.0, lng = 0.0,
-            distanceM = 10.0, lastVerifiedAt = null,
-        )
+        val dto =
+            PointDto(
+                id = "1",
+                type = "SAUNA",
+                name = "x",
+                lat = 0.0,
+                lng = 0.0,
+                distanceM = 10.0,
+                lastVerifiedAt = null,
+            )
         assertNull(dto.toDomainOrNull())
     }
 
     @Test
     fun `distance is rounded to meters`() {
-        val dto = PointDto(
-            id = "1", type = "TOILET", name = "x", lat = 1.0, lng = 2.0,
-            distanceM = 349.6, lastVerifiedAt = null,
-        )
+        val dto =
+            PointDto(
+                id = "1",
+                type = "TOILET",
+                name = "x",
+                lat = 1.0,
+                lng = 2.0,
+                distanceM = 349.6,
+                lastVerifiedAt = null,
+            )
         assertEquals(350, requireNotNull(dto.toDomainOrNull()).distanceMeters)
+    }
+
+    @Test
+    fun `point with null name maps without exception`() {
+        val json = """{"id":"node/1","type":"TOILET","name":null,"lat":55.75,"lng":37.61,"distance_m":100,"last_verified_at":null,"attributes":[],"source":"OSM"}"""
+        val dto = Gson().fromJson(json, PointDto::class.java)
+        val point = requireNotNull(dto.toDomainOrNull())
+        assertEquals("", point.name)
     }
 }

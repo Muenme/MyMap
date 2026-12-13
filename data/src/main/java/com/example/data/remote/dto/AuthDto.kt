@@ -2,7 +2,9 @@ package com.example.data.remote.dto
 
 import com.google.gson.annotations.SerializedName
 
-data class SignupRequest(val data: SignupData)
+data class SignupRequest(
+    val data: SignupData,
+)
 
 data class SignupData(
     @SerializedName("device_id") val deviceId: String,

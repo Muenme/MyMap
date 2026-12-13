@@ -18,5 +18,7 @@ interface ComfortMapApi {
     ): PointsResponse
 
     @POST("v1/search/parse")
-    suspend fun parse(@Body body: ParseRequest): ParseResponse
+    suspend fun parse(
+        @Body body: ParseRequest,
+    ): ParseResponse
 }

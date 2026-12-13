@@ -13,13 +13,14 @@ import java.net.SocketTimeoutException
 private val gson = Gson()
 
 /** Единое преобразование исключений в ошибки домена. */
-fun Throwable.toDomainError(): DomainError = when (this) {
-    is UnauthorizedException -> DomainError.Unauthorized
-    is SocketTimeoutException -> DomainError.Timeout
-    is IOException -> DomainError.NoNetwork
-    is HttpException -> mapHttp(code(), response()?.errorBody()?.string())
-    else -> DomainError.Unknown
-}
+fun Throwable.toDomainError(): DomainError =
+    when (this) {
+        is UnauthorizedException -> DomainError.Unauthorized
+        is SocketTimeoutException -> DomainError.Timeout
+        is IOException -> DomainError.NoNetwork
+        is HttpException -> mapHttp(code(), response()?.errorBody()?.string())
+        else -> DomainError.Unknown
+    }
 
 /** Выполняет запрос и возвращает [DomainResult] вместо исключения. */
 suspend fun <T> safeCall(block: suspend () -> T): DomainResult<T> =
@@ -31,7 +32,10 @@ suspend fun <T> safeCall(block: suspend () -> T): DomainResult<T> =
         DomainResult.Failure(e.toDomainError())
     }
 
-private fun mapHttp(status: Int, body: String?): DomainError {
+private fun mapHttp(
+    status: Int,
+    body: String?,
+): DomainError {
     val apiError = runCatching { gson.fromJson(body, ErrorEnvelope::class.java)?.error }.getOrNull()
     return when {
         status == 401 -> DomainError.Unauthorized
