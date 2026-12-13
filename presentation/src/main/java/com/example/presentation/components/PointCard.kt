@@ -106,6 +106,13 @@ fun PointCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Spacer(modifier = Modifier.width(Spacing.md))
+            //TODO: заглушка. Заменить на отдельную карточку точки (переход на экран точки)
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
