@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -196,15 +197,17 @@ fun SearchScreen(
                     SearchUiState.Empty -> CenterText(R.string.search_nothing_found)
 
                     is SearchUiState.Content -> {
-                        if (current.isFromCache) {
-                            Text(
-                                text = stringResource(R.string.offline_banner),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-
                         Column(modifier = Modifier.fillMaxSize()) {
+                            if (current.isFromCache) {
+                                Text(
+                                    text = stringResource(R.string.offline_banner),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 8.dp),
+                                )
+                            }
                             Text(
                                 text =
                                     stringResource(
