@@ -33,6 +33,7 @@ class SearchViewModel
 
         fun search(rawText: String) {
             if (SearchText.from(rawText) == null) {
+                job?.cancel()
                 _uiState.value = SearchUiState.Idle
                 return
             }
