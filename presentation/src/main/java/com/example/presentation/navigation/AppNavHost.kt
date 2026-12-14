@@ -35,6 +35,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.presentation.R
+import com.example.presentation.map.MapScreen
 import com.example.presentation.search.SearchScreen
 import com.example.presentation.ui.theme.LightSurfaceVariant
 import com.example.presentation.ui.theme.Radius
@@ -52,7 +53,7 @@ enum class MainTab(
     PROFILE("profile", R.string.tab_profile, Icons.Filled.Person, Icons.Outlined.Person),
 }
 
-/** Граф навигации с нижней панелью. Пока все вкладки открывают экран поиска. */
+/** Граф навигации с нижней панелью. Стартовая вкладка: «Карта». */
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
@@ -70,15 +71,14 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = MainTab.SEARCH.route,
+            startDestination = MainTab.MAP.route,
             modifier = Modifier.padding(padding),
         ) {
-            // Заглушка: каждая вкладка пока открывает экран поиска.
-            MainTab.entries.forEach { tab ->
-                composable(tab.route) {
-                    SearchScreen()
-                }
-            }
+            composable(MainTab.MAP.route) { MapScreen() }
+            composable(MainTab.SEARCH.route) { SearchScreen() }
+            // Заглушки: «Маршрут» и «Профиль» пока открывают экран поиска.
+            composable(MainTab.ROUTE.route) { SearchScreen() }
+            composable(MainTab.PROFILE.route) { SearchScreen() }
         }
     }
 }
