@@ -45,6 +45,7 @@ import androidx.compose.foundation.Image
 @Composable
 fun PointCard(
     point: Point,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dark = isSystemInDarkTheme()
@@ -56,6 +57,7 @@ fun PointCard(
     val shadowColor =
         if (dark) Color.White.copy(alpha = 0.4f) else Color.Black.copy(alpha = 0.4f)
     Card(
+        onClick = onClick,
         modifier =
             modifier
                 .fillMaxWidth()
@@ -116,7 +118,7 @@ fun PointCard(
         }
     }
 }
-private fun PointType.iconRes(): Int =
+public fun PointType.iconRes(): Int =
     when (this) {
         PointType.TOILET -> R.drawable.ic_point_toilet
         PointType.BENCH -> R.drawable.ic_point_bench
@@ -126,7 +128,7 @@ private fun PointType.iconRes(): Int =
         PointType.RAMP -> R.drawable.ic_point_ramp
     }
 
-private fun PointType.labelRes(): Int =
+public fun PointType.labelRes(): Int =
     when (this) {
         PointType.TOILET -> R.string.type_toilet
         PointType.BENCH -> R.string.type_bench
@@ -136,7 +138,7 @@ private fun PointType.labelRes(): Int =
         PointType.RAMP -> R.string.type_ramp
     }
 
-private fun PointType.color(dark: Boolean): Color =
+public fun PointType.color(dark: Boolean): Color =
     when (this) {
         PointType.TOILET -> if (dark) MapColors.ToiletDark else MapColors.ToiletLight
         PointType.BENCH -> if (dark) MapColors.BenchDark else MapColors.BenchLight
