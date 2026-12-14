@@ -32,4 +32,6 @@
     <string name="filter_shade">В тени</string>
     <string name="map_zoom_in">Приблизить</string>
     <string name="map_my_location">Моя позиция</string>
+    <string name="map_allow_location">Разрешить доступ</string>
+    <string name="map_open_settings">Открыть настройки</string>
 </resources>

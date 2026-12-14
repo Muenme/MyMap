@@ -39,6 +39,7 @@ import com.example.presentation.map.MapScreen
 import com.example.presentation.search.SearchScreen
 import com.example.presentation.ui.theme.LightSurfaceVariant
 import com.example.presentation.ui.theme.Radius
+import com.example.presentation.permission.rememberLocationPermission
 
 /** Вкладки нижней навигации в порядке из макета. */
 enum class MainTab(
@@ -53,12 +54,13 @@ enum class MainTab(
     PROFILE("profile", R.string.tab_profile, Icons.Filled.Person, Icons.Outlined.Person),
 }
 
-/** Граф навигации с нижней панелью. Стартовая вкладка: «Карта». */
+/** Граф навигации с нижней панелью. Стартовая вкладка: «Карта». Разрешение на геопозицию запрашивается здесь, при старте. */
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val locationPermission = rememberLocationPermission(requestOnStart = true)
 
     Scaffold(
         modifier = modifier,
@@ -74,7 +76,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
             startDestination = MainTab.MAP.route,
             modifier = Modifier.padding(padding),
         ) {
-            composable(MainTab.MAP.route) { MapScreen() }
+            composable(MainTab.MAP.route) { MapScreen(locationPermission = locationPermission) }
             composable(MainTab.SEARCH.route) { SearchScreen() }
             // Заглушки: «Маршрут» и «Профиль» пока открывают экран поиска.
             composable(MainTab.ROUTE.route) { SearchScreen() }
