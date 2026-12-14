@@ -2,6 +2,7 @@ package com.example.presentation.search
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,8 +46,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.domain.model.DomainError
 import com.example.presentation.R
 import com.example.presentation.ui.components.CategoryChip
+import com.example.presentation.ui.components.PointBottomSheet
 import com.example.presentation.ui.components.PointCard
 import com.example.presentation.ui.components.PrimaryButton
+import com.example.presentation.ui.components.color
+import com.example.presentation.ui.components.iconRes
+import com.example.presentation.ui.components.labelRes
 import com.example.presentation.ui.theme.ComponentSize
 import com.example.presentation.ui.theme.Spacing
 
@@ -103,6 +108,7 @@ fun SearchScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var selected by rememberSaveable { mutableStateOf(setOf<QuickFilter>()) }
     var selectedType by rememberSaveable { mutableStateOf<TypeFilter?>(null) }
+    var selectedPointId by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun submit(
         text: String,
@@ -223,10 +229,29 @@ fun SearchScreen(
                                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
                             ) {
                                 items(current.points, key = { it.id }) { point ->
-                                    PointCard(point = point)
+                                    PointCard(
+                                        point = point,
+                                        onClick = { selectedPointId = point.id },
+                                    )
                                 }
                             }
                         }
+                        val selectedPoint = current.points.firstOrNull { it.id == selectedPointId }
+                        selectedPoint?.let { point ->
+                            val dark = isSystemInDarkTheme()
+                            val typeName = stringResource(point.type.labelRes())
+                            val hasName = point.name.isNotBlank()
+                            val distanceText = stringResource(R.string.point_distance, point.distanceMeters)
+                            PointBottomSheet(
+                                onDismiss = { selectedPointId = null },
+                                title = if (hasName) point.name else typeName,
+                                subtitle = if (hasName) "$distanceText · $typeName" else distanceText,
+                                iconRes = point.type.iconRes(),
+                                iconColor = point.type.color(dark),
+                                verifiedText = null,
+                            )
+                        }
+
                     }
 
                     is SearchUiState.Error ->
