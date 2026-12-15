@@ -15,6 +15,6 @@ class LoadMapPointsUseCase(
 ) {
     suspend operator fun invoke(
         location: GeoPoint,
-        radius: SearchRadius = SearchRadius(SearchRadius.DEFAULT),
+        radius: SearchRadius = SearchRadius(5000),
     ): DomainResult<NearbyPoints> = pointRepository.nearby(location, radius)
 }

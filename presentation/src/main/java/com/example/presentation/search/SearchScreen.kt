@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -101,9 +102,13 @@ enum class TypeFilter(
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
+    startInEmergency: Boolean = false,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(startInEmergency) {
+        if (startInEmergency) viewModel.startEmergency()
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var selected by rememberSaveable { mutableStateOf(setOf<QuickFilter>()) }
     var selectedType by rememberSaveable { mutableStateOf<TypeFilter?>(null) }

@@ -40,6 +40,11 @@ class SearchViewModel
             launchRequest(Request.Text(rawText))
         }
 
+        /** Вход из карты по кнопке «Хочу в туалет». Загружает ближайшие туалеты один раз на вход на экран. */
+        fun startEmergency() {
+            if (_uiState.value != SearchUiState.Idle) return
+            launchRequest(Request.Emergency)
+        }
 
         fun retry() {
             lastRequest?.let { launchRequest(it) }

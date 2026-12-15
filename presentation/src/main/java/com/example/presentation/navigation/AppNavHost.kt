@@ -41,6 +41,9 @@ import com.example.presentation.ui.theme.LightSurfaceVariant
 import com.example.presentation.ui.theme.Radius
 import com.example.presentation.permission.rememberLocationPermission
 
+/** Поиск, запущенный с карты: сразу показывает ближайшие туалеты. */
+private const val SEARCH_EMERGENCY_ROUTE = "search/emergency"
+
 /** Вкладки нижней навигации в порядке из макета. */
 enum class MainTab(
     val route: String,
@@ -59,14 +62,15 @@ enum class MainTab(
 fun AppNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
+    // Для подсветки вкладки берем часть маршрута до «/»: «search/emergency» подсвечивает «Поиск».
+    val currentTab = backStackEntry?.destination?.route?.substringBefore('/')
     val locationPermission = rememberLocationPermission(requestOnStart = true)
 
     Scaffold(
         modifier = modifier,
         bottomBar = {
             MainBottomBar(
-                currentRoute = currentRoute,
+                currentRoute = currentTab,
                 onTabSelected = { tab -> navController.navigateToTab(tab) },
             )
         },
@@ -76,8 +80,14 @@ fun AppNavHost(modifier: Modifier = Modifier) {
             startDestination = MainTab.MAP.route,
             modifier = Modifier.padding(padding),
         ) {
-            composable(MainTab.MAP.route) { MapScreen(locationPermission = locationPermission) }
+            composable(MainTab.MAP.route) {
+                MapScreen(
+                    locationPermission = locationPermission,
+                    onEmergencyClick = { navController.navigate(SEARCH_EMERGENCY_ROUTE) },
+                )
+            }
             composable(MainTab.SEARCH.route) { SearchScreen() }
+            composable(SEARCH_EMERGENCY_ROUTE) { SearchScreen(startInEmergency = true) }
             // Заглушки: «Маршрут» и «Профиль» пока открывают экран поиска.
             composable(MainTab.ROUTE.route) { SearchScreen() }
             composable(MainTab.PROFILE.route) { SearchScreen() }

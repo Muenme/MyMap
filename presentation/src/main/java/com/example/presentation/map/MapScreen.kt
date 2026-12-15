@@ -72,6 +72,7 @@ import com.example.domain.model.Point
 import com.example.domain.model.PointType
 import com.example.presentation.R
 import com.example.presentation.permission.LocationPermission
+import com.example.presentation.ui.components.PointBottomSheet
 import com.example.presentation.ui.components.PointCard
 import com.example.presentation.ui.components.PrimaryButton
 import com.example.presentation.ui.components.color
@@ -107,6 +108,7 @@ private const val USER_AGENT = "MyMap/1.0 (com.example.mymap)"
 @Composable
 fun MapScreen(
     locationPermission: LocationPermission,
+    onEmergencyClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MapViewModel = hiltViewModel(),
 ) {
@@ -214,7 +216,7 @@ fun MapScreen(
                     }
                 }
                 Button(
-                    onClick = viewModel::onEmergency,
+                    onClick = onEmergencyClick,
                     modifier = Modifier.fillMaxWidth().height(ComponentSize.emergencyHeight),
                     shape = CircleShape,
                     colors =
@@ -233,7 +235,23 @@ fun MapScreen(
     }
 
     state.sheet?.let { sheet ->
-        MapBottomSheet(sheet = sheet, onDismiss = viewModel::onSheetDismiss)
+        when (sheet) {
+            is MapSheet.Single -> {
+                val point = sheet.point
+                val typeName = stringResource(point.type.labelRes())
+                val hasName = point.name.isNotBlank()
+                val distanceText = stringResource(R.string.point_distance, point.distanceMeters)
+                PointBottomSheet(
+                    onDismiss = viewModel::onSheetDismiss,
+                    title = if (hasName) point.name else typeName,
+                    subtitle = if (hasName) "$distanceText · $typeName" else distanceText,
+                    iconRes = point.type.iconRes(),
+                    iconColor = point.type.color(dark),
+                    verifiedText = null,
+                )
+            }
+            is MapSheet.Toilets -> MapBottomSheet(sheet = sheet, onDismiss = viewModel::onSheetDismiss)
+        }
     }
 }
 
