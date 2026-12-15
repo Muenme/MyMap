@@ -40,9 +40,6 @@ class SearchViewModel
             launchRequest(Request.Text(rawText))
         }
 
-        fun emergency() {
-            launchRequest(Request.Emergency)
-        }
 
         fun retry() {
             lastRequest?.let { launchRequest(it) }

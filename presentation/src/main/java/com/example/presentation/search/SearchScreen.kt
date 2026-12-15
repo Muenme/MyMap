@@ -270,25 +270,6 @@ fun SearchScreen(
                         }
                 }
             }
-
-            Button(
-                onClick = viewModel::emergency,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(ComponentSize.emergencyHeight),
-                shape = CircleShape,
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-            ) {
-                Text(
-                    text = stringResource(R.string.search_emergency),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
         }
     }
 }

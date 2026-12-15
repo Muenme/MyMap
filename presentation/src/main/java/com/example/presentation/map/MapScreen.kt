@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -87,6 +88,9 @@ import org.osmdroid.util.GeoPoint as OsmGeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 private const val DEFAULT_ZOOM = 16.0
 private const val MARKER_SIZE_DP = 44
@@ -197,7 +201,7 @@ fun MapScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
                     PointType.entries.forEach { type ->
@@ -237,12 +241,34 @@ fun MapScreen(
 private fun createMapView(context: Context): MapView {
     Configuration.getInstance().load(context, context.getSharedPreferences(OSM_PREFS, Context.MODE_PRIVATE))
     Configuration.getInstance().userAgentValue = USER_AGENT
+    Configuration.getInstance().osmdroidTileCache = File(context.filesDir, "osmdroid/tiles_v2")
+    Configuration.getInstance().isDebugMode = true
+    Configuration.getInstance().isDebugTileProviders = true
+    Log.d("MyMapOsm", "tiles=${Configuration.getInstance().osmdroidTileCache}")
+    probeTileFromApp()
     return MapView(context).apply {
         setTileSource(TileSourceFactory.MAPNIK)
         setMultiTouchControls(true)
         zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
         controller.setZoom(DEFAULT_ZOOM)
     }
+}
+
+/** ВРЕМЕННО: запрос одного тайла из приложения мимо osmdroid. Удалить перед коммитом. */
+private fun probeTileFromApp() {
+    Thread {
+        try {
+            val connection = URL("https://tile.openstreetmap.org/16/40766/20304.png").openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", USER_AGENT)
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            val code = connection.responseCode
+            Log.d("MyMapOsm", "probe code=$code type=${connection.contentType} len=${connection.contentLengthLong}")
+            connection.disconnect()
+        } catch (e: Exception) {
+            Log.e("MyMapOsm", "probe ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }.start()
 }
 
 /** Перерисовка маркеров: старые убираются, новые добавляются. */
