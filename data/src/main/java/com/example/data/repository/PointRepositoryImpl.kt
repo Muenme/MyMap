@@ -10,7 +10,6 @@ import com.example.domain.model.GeoPoint
 import com.example.domain.model.NearbyPoints
 import com.example.domain.model.Point
 import com.example.domain.model.PointMerger
-import com.example.domain.model.PointSource
 import com.example.domain.model.SearchRadius
 import com.example.domain.repository.PointRepository
 import kotlinx.coroutines.withTimeoutOrNull

@@ -50,4 +50,7 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(libs.play.services.location)
+
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
