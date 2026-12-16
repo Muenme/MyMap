@@ -44,6 +44,7 @@ import com.example.presentation.search.SearchScreen
 import com.example.presentation.ui.theme.LightSurfaceVariant
 import com.example.presentation.ui.theme.Radius
 import com.example.presentation.permission.rememberLocationPermission
+import com.example.presentation.profile.ProfileScreen
 import com.example.presentation.route.RouteScreen
 
 /** Поиск, запущенный с карты: сразу показывает ближайшие туалеты. */
@@ -136,7 +137,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                     onStartNavigationClick = { navController.navigateToTab(MainTab.MAP) },
                 )
             }
-            composable(MainTab.PROFILE.route) { SearchScreen() }
+            composable(MainTab.PROFILE.route) { ProfileScreen() }
         }
     }
 }
