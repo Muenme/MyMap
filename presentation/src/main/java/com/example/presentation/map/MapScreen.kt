@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -112,6 +113,7 @@ private const val TWO_GIS_TILE_BASE = "https://tile0.maps.2gis.com/v2/tiles/onli
 fun MapScreen(
     locationPermission: LocationPermission,
     onEmergencyClick: () -> Unit,
+    onAddPointClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MapViewModel = hiltViewModel(),
 ) {
@@ -166,13 +168,22 @@ fun MapScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         MapTitleBar()
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clipToBounds(),
+        ) {
+            AndroidView(
+                factory = { mapView },
+                modifier = Modifier.fillMaxSize().clipToBounds(),
+            )
 
             MapButton(
                 icon = Icons.Default.Add,
-                description = stringResource(R.string.map_zoom_in),
-                onClick = { mapView.controller.zoomIn() },
+                description = "Добавить точку",
+                onClick = onAddPointClick,
                 modifier = Modifier.align(Alignment.TopStart).padding(Spacing.md),
             )
             MapButton(
@@ -270,7 +281,7 @@ private fun twoGisTileSource(): XYTileSource =
     )
 
 /** Настройка osmdroid и создание карты. Вызывается один раз на вход на экран. */
-private fun createMapView(context: Context): MapView {
+internal fun createMapView(context: Context): MapView {
     Configuration.getInstance().load(context, context.getSharedPreferences(OSM_PREFS, Context.MODE_PRIVATE))
     Configuration.getInstance().userAgentValue = USER_AGENT
     Configuration.getInstance().osmdroidTileCache = File(context.filesDir, "osmdroid/tiles_v2")
@@ -352,7 +363,7 @@ private fun pointIcon(
 }
 
 /** Синяя точка текущей позиции. */
-private fun userIcon(context: Context): Drawable {
+internal fun userIcon(context: Context): Drawable {
     val density = context.resources.displayMetrics.density
     return GradientDrawable()
         .apply {
@@ -375,17 +386,14 @@ private fun Drawable.toBitmapDrawable(
 
 @Composable
 private fun MapTitleBar() {
-    Surface(
-        modifier = Modifier.fillMaxWidth().statusBarsPadding(),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-    ) {
-        Text(
-            text = stringResource(R.string.tab_map),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.md),
-        )
-    }
+    Text(
+        text = stringResource(R.string.tab_map),
+        style = MaterialTheme.typography.headlineMedium,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = Spacing.md, end = Spacing.md, top = Spacing.md, bottom = Spacing.sm),
+    )
 }
 
 @Composable
