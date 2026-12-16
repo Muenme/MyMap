@@ -3,9 +3,11 @@ package com.example.data.mapper
 import com.example.data.remote.dto.ParseResponse
 import com.example.data.remote.dto.PointDto
 import com.example.domain.model.PointAttribute
+import com.example.domain.model.PointSource
 import com.example.domain.model.PointType
 import com.example.domain.model.SearchRadius
 import com.google.gson.Gson
+import org.junit.Assert
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -97,5 +99,71 @@ class MappersTest {
         val dto = Gson().fromJson(json, PointDto::class.java)
         val point = requireNotNull(dto.toDomainOrNull())
         assertEquals("", point.name)
+    }
+
+    private fun pointDto(
+        id: String = "node/1",
+        type: String = "TOILET",
+        name: String? = "Туалет",
+        attributes: List<String>? = emptyList(),
+        source: String? = "SERVER",
+        lastVerifiedAt: String? = null,
+    ) = PointDto(
+        id = id,
+        type = type,
+        name = name,
+        lat = 55.75,
+        lng = 37.61,
+        distanceM = 100.0,
+        lastVerifiedAt = lastVerifiedAt,
+        attributes = attributes,
+        source = source,
+    )
+
+    @Test
+    fun `point id is kept as is`() {
+        assertEquals("way/123", requireNotNull(pointDto(id = "way/123").toDomainOrNull()).id)
+    }
+
+    @Test
+    fun `OSM source maps to OSM`() {
+        assertEquals(PointSource.OSM, requireNotNull(pointDto(source = "OSM").toDomainOrNull()).source)
+    }
+
+    @Test
+    fun `other or missing source maps to SERVER`() {
+        assertEquals(PointSource.SERVER, requireNotNull(pointDto(source = "SERVER").toDomainOrNull()).source)
+        assertEquals(PointSource.SERVER, requireNotNull(pointDto(source = null).toDomainOrNull()).source)
+    }
+
+    @Test
+    fun `known point attributes are kept and unknown are dropped`() {
+        val point = requireNotNull(pointDto(attributes = listOf("FREE", "HAS_PAPER", "SAUNA")).toDomainOrNull())
+        assertEquals(setOf(PointAttribute.FREE, PointAttribute.HAS_PAPER), point.attributes)
+    }
+
+    @Test
+    fun `null attributes give empty set`() {
+        Assert.assertTrue(requireNotNull(pointDto(attributes = null).toDomainOrNull()).attributes.isEmpty())
+    }
+
+    @Test
+    fun `last verified date is passed through`() {
+        val date = "2026-01-15T10:00:00Z"
+        assertEquals(date, requireNotNull(pointDto(lastVerifiedAt = date).toDomainOrNull()).lastVerifiedAt)
+    }
+
+    @Test
+    fun `enum mapping returns null for null and unknown names`() {
+        assertNull(enumValueOrNull<PointType>(null))
+        assertNull(enumValueOrNull<PointType>("SAUNA"))
+        assertEquals(PointType.BENCH, enumValueOrNull<PointType>("BENCH"))
+    }
+
+    @Test
+    fun `missing parse type and attributes become null and empty`() {
+        val result = parseResponse(type = null, attributes = null).toDomain()
+        assertNull(result.type)
+        Assert.assertTrue(result.attributes.isEmpty())
     }
 }

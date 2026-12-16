@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kover)
 }
 val localProps =
     Properties().apply {
@@ -38,7 +39,11 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 
@@ -62,4 +67,33 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.core)
 
     implementation(libs.osmdroid.android)
+}
+kover {
+    reports {
+        // По требованию считается только логика presentation (ViewModel и состояния).
+        // Compose-экраны проверяются UI-тестами, поэтому из метрики исключаются.
+        filters {
+            excludes {
+                classes(
+                    "*Screen*",
+                    "*ComposableSingletons*",
+                    "*.ui.*",
+                    "*.navigation.*",
+                    "*.permission.*",
+                    "*.splash.*",
+                    "hilt_aggregated_deps.*",
+                    "*_HiltModules*",
+                    "*_HiltComponents*",
+                    "*_Factory*",
+                    "*_MembersInjector*",
+                    "dagger.hilt.*",
+                )
+            }
+        }
+        verify {
+            rule {
+                minBound(60)
+            }
+        }
+    }
 }

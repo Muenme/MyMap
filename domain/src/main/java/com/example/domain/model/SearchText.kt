@@ -1,6 +1,9 @@
 package com.example.domain.model
 
-/** Текст запроса. Пустой или слишком длинный текст не создается. */
+/**
+ * Текст запроса. Пробелы по краям убираются (trim).
+ * Пустой текст или текст длиннее 500 символов после trim не создается.
+ */
 @JvmInline
 value class SearchText(
     val value: String,
@@ -8,7 +11,10 @@ value class SearchText(
     companion object {
         const val MAX_LENGTH = 500
 
-        /** Возвращает null, если текст пустой или длиннее 500 символов. */
-        fun from(raw: String): SearchText? = if (raw.isNotBlank() && raw.length <= MAX_LENGTH) SearchText(raw) else null
+        /** Возвращает null, если текст пустой или длиннее 500 символов после trim(). */
+        fun from(raw: String): SearchText? {
+            val trimmed = raw.trim()
+            return if (trimmed.isNotEmpty() && trimmed.length <= MAX_LENGTH) SearchText(trimmed) else null
+        }
     }
 }
