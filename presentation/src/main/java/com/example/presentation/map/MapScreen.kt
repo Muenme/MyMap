@@ -92,13 +92,16 @@ import org.osmdroid.views.overlay.Marker
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-
+import org.osmdroid.tileprovider.tilesource.XYTileSource
+import com.example.presentation.BuildConfig
 private const val DEFAULT_ZOOM = 16.0
 private const val MARKER_SIZE_DP = 44
 private const val GLYPH_PADDING_DP = 10
 private const val USER_DOT_SIZE_DP = 20
 private const val OSM_PREFS = "osmdroid"
 private const val USER_AGENT = "MyMap/1.0 (com.example.mymap)"
+
+private const val TWO_GIS_TILE_BASE = "https://tile0.maps.2gis.com/v2/tiles/online_sd/"
 
 /**
  * Экран карты: osmdroid, маркеры точек, GPS, фильтр по типу, нижняя панель.
@@ -255,39 +258,30 @@ fun MapScreen(
     }
 }
 
+/** Источник растровых тайлов 2ГИС. Ключ берется из BuildConfig, в коде его нет. */
+private fun twoGisTileSource(): XYTileSource =
+    XYTileSource(
+        "TwoGis",
+        1,
+        18,
+        256,
+        ".png?key=${BuildConfig.TWO_GIS_KEY}",
+        arrayOf(TWO_GIS_TILE_BASE),
+    )
+
 /** Настройка osmdroid и создание карты. Вызывается один раз на вход на экран. */
 private fun createMapView(context: Context): MapView {
     Configuration.getInstance().load(context, context.getSharedPreferences(OSM_PREFS, Context.MODE_PRIVATE))
     Configuration.getInstance().userAgentValue = USER_AGENT
     Configuration.getInstance().osmdroidTileCache = File(context.filesDir, "osmdroid/tiles_v2")
-    Configuration.getInstance().isDebugMode = true
-    Configuration.getInstance().isDebugTileProviders = true
-    Log.d("MyMapOsm", "tiles=${Configuration.getInstance().osmdroidTileCache}")
-    probeTileFromApp()
     return MapView(context).apply {
-        setTileSource(TileSourceFactory.MAPNIK)
+        setTileSource(twoGisTileSource())
         setMultiTouchControls(true)
         zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
         controller.setZoom(DEFAULT_ZOOM)
     }
 }
 
-/** ВРЕМЕННО: запрос одного тайла из приложения мимо osmdroid. Удалить перед коммитом. */
-private fun probeTileFromApp() {
-    Thread {
-        try {
-            val connection = URL("https://tile.openstreetmap.org/16/40766/20304.png").openConnection() as HttpURLConnection
-            connection.setRequestProperty("User-Agent", USER_AGENT)
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 10_000
-            val code = connection.responseCode
-            Log.d("MyMapOsm", "probe code=$code type=${connection.contentType} len=${connection.contentLengthLong}")
-            connection.disconnect()
-        } catch (e: Exception) {
-            Log.e("MyMapOsm", "probe ${e.javaClass.simpleName}: ${e.message}")
-        }
-    }.start()
-}
 
 /** Перерисовка маркеров: старые убираются, новые добавляются. */
 private fun MapView.renderMarkers(

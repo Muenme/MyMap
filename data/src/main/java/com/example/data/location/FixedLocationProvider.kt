@@ -16,7 +16,6 @@ import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
-private const val LOC_TAG = "MyMapLoc"
 /**
  * Текущая позиция через Fused Location Provider.
  * Без разрешения или без позиции (GPS выключен) возвращает LocationUnavailable.
@@ -29,7 +28,6 @@ class FusedLocationProvider(
     @SuppressLint("MissingPermission")
     override suspend fun currentLocation(): DomainResult<GeoPoint> {
         val permitted = hasLocationPermission()
-        Log.d(LOC_TAG, "permitted=$permitted")
         if (!permitted) return DomainResult.Failure(DomainError.LocationUnavailable)
 
         return suspendCancellableCoroutine<DomainResult<GeoPoint>> { continuation ->
@@ -39,7 +37,6 @@ class FusedLocationProvider(
             client
                 .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cancellation.token)
                 .addOnSuccessListener { location ->
-                    Log.d(LOC_TAG, "success: location=${location != null}")
                     val result =
                         if (location != null) {
                             DomainResult.Success(GeoPoint(lat = location.latitude, lng = location.longitude))
@@ -48,7 +45,6 @@ class FusedLocationProvider(
                         }
                     continuation.resume(result)
                 }.addOnFailureListener { e ->
-                    Log.e(LOC_TAG, "failure: ${e.javaClass.simpleName}: ${e.message}")
                     continuation.resume(DomainResult.Failure(DomainError.LocationUnavailable))
                 }
         }

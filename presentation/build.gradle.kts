@@ -1,10 +1,15 @@
+import java.util.Properties
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
-
+val localProps =
+    Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
 android {
     namespace = "com.example.presentation"
     compileSdk {
@@ -15,6 +20,8 @@ android {
         minSdk = 24
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "TWO_GIS_KEY", "\"${localProps.getProperty("TWO_GIS_KEY", "")}\"")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -22,6 +29,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
