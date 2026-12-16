@@ -29,21 +29,14 @@ class PointRepositoryImpl(
     ): DomainResult<NearbyPoints> {
         val server = loadFromServer(location, radius)
 
-        android.util.Log.d("Sources", "req lat=${location.lat} lng=${location.lng} r=${radius.meters}")
-        android.util.Log.d("Sources", "server=${describeSource(server)}")
-
         return when (server) {
             is DomainResult.Success -> {
                 val merged = PointMerger.merge(server.data)
-                android.util.Log.d("Sources", "before merge: ${describeSource(server)}")
-                android.util.Log.d("Sources", "after merge: ${describeSource(DomainResult.Success(merged))}")
-                android.util.Log.d("Sources", "duplicates removed=${server.data.size - merged.size}")
                 cache.save(merged)
                 DomainResult.Success(NearbyPoints(merged.sortedBy { it.distanceMeters }, isFromCache = false))
             }
             is DomainResult.Failure -> {
                 val cached = cache.nearby(location, CACHE_RADIUS_M)
-                android.util.Log.d("Sources", "cache=${cached.size}")
                 if (cached.isNotEmpty()) {
                     DomainResult.Success(NearbyPoints(cached, isFromCache = true))
                 } else {
@@ -52,19 +45,6 @@ class PointRepositoryImpl(
             }
         }
     }
-
-    private fun describeSource(result: DomainResult<List<Point>>): String =
-        when (result) {
-            is DomainResult.Success -> {
-                val bySource = result.data.groupingBy { it.source }.eachCount()
-                val byType = result.data.groupingBy { it.type.name }.eachCount()
-                "ok ${result.data.size} " +
-                    "SERVER=${bySource[PointSource.SERVER] ?: 0} " +
-                    "OSM=${bySource[PointSource.OSM] ?: 0} " +
-                    "types=$byType"
-            }
-            is DomainResult.Failure -> "fail ${result.error::class.simpleName}"
-        }
 
     private suspend fun loadFromServer(
         location: GeoPoint,

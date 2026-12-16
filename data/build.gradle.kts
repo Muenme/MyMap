@@ -45,7 +45,6 @@ dependencies {
     implementation(libs.gson)
     implementation(libs.security.crypto)
     implementation(libs.kotlinx.coroutines.core)
-    testImplementation(libs.junit)
 
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
