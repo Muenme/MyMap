@@ -106,8 +106,7 @@ class LoadMapPointsUseCaseTest {
         }
     }
 
-    private fun emptyResponse(): DomainResult<NearbyPoints> =
-        DomainResult.Success(NearbyPoints(emptyList(), isFromCache = false))
+    private fun emptyResponse(): DomainResult<NearbyPoints> = DomainResult.Success(NearbyPoints(emptyList(), isFromCache = false))
 
     private fun point(
         id: String,

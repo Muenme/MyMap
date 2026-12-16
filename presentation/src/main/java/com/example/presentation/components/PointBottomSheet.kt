@@ -89,17 +89,19 @@ fun PointDetailsContent(
     val isVerified = verifiedText != null
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.lg)
-            .padding(bottom = Spacing.lg),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.lg)
+                .padding(bottom = Spacing.lg),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // 48 dp и 28 dp нет в Dimens.kt, оставлены литералами
             Box(
-                modifier = Modifier
-                    .size(ComponentSize.buttonHeight)
-                    .background(iconColor, CircleShape),
+                modifier =
+                    Modifier
+                        .size(ComponentSize.buttonHeight)
+                        .background(iconColor, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -129,22 +131,24 @@ fun PointDetailsContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             // 8 dp нет в Dimens.kt как размер точки, но совпадает с Spacing.sm
             Box(
-                modifier = Modifier
-                    .size(Spacing.sm)
-                    .background(
-                        if (isVerified) StatusSuccess else LightDisabled,
-                        CircleShape,
-                    ),
+                modifier =
+                    Modifier
+                        .size(Spacing.sm)
+                        .background(
+                            if (isVerified) StatusSuccess else LightDisabled,
+                            CircleShape,
+                        ),
             )
             Spacer(Modifier.width(Spacing.sm))
             Text(
                 text = verifiedText ?: "Дата проверки неизвестна",
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isVerified) {
-                    StatusSuccess
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                color =
+                    if (isVerified) {
+                        StatusSuccess
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
             )
         }
 
@@ -153,9 +157,10 @@ fun PointDetailsContent(
         // Заглушки. Обработчики подключим на следующем шаге.
         Button(
             onClick = onBuildRouteClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ComponentSize.buttonHeight),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(ComponentSize.buttonHeight),
             shape = RoundedCornerShape(Radius.lg),
             colors = ButtonDefaults.buttonColors(containerColor = accent),
         ) {
@@ -167,18 +172,20 @@ fun PointDetailsContent(
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             OutlinedButton(
                 onClick = {},
-                modifier = Modifier
-                    .weight(1f)
-                    .height(ComponentSize.buttonHeight),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(ComponentSize.buttonHeight),
                 border = BorderStroke(1.dp, accent),
             ) {
                 Text("Подтвердить", color = accent)
             }
             OutlinedButton(
                 onClick = {},
-                modifier = Modifier
-                    .weight(1f)
-                    .height(ComponentSize.buttonHeight),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(ComponentSize.buttonHeight),
             ) {
                 Text("Пожаловаться")
             }

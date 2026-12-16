@@ -90,7 +90,10 @@ class MappersTest {
 
     @Test
     fun `point with null name maps without exception`() {
-        val json = """{"id":"node/1","type":"TOILET","name":null,"lat":55.75,"lng":37.61,"distance_m":100,"last_verified_at":null,"attributes":[],"source":"OSM"}"""
+        val json =
+            """{"id":"node/1","type":"TOILET","name":null,"lat":55.75,"lng":37.61,
+                |"distance_m":100,"last_verified_at":null,"attributes":[],"source":"OSM"}
+            """.trimMargin()
         val dto = Gson().fromJson(json, PointDto::class.java)
         val point = requireNotNull(dto.toDomainOrNull())
         assertEquals("", point.name)

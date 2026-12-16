@@ -48,8 +48,8 @@ import com.example.presentation.ui.components.CategoryChip
 import com.example.presentation.ui.theme.ComponentSize
 import com.example.presentation.ui.theme.Radius
 import com.example.presentation.ui.theme.Spacing
-import org.osmdroid.util.GeoPoint as OsmGeoPoint
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.util.GeoPoint as OsmGeoPoint
 
 /** Высота мини-карты. Все, что выходит за нее, обрезается. */
 private val MINI_MAP_HEIGHT = 200.dp
@@ -105,7 +105,7 @@ fun AddPointScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -137,9 +137,7 @@ fun AddPointScreen(
                         )
                     }
                 }
-
             }
-
 
             TextField(
                 value = name,

@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,6 +69,7 @@ import com.example.domain.model.DomainError
 import com.example.domain.model.GeoPoint
 import com.example.domain.model.Point
 import com.example.domain.model.PointType
+import com.example.presentation.BuildConfig
 import com.example.presentation.R
 import com.example.presentation.permission.LocationPermission
 import com.example.presentation.ui.components.PointBottomSheet
@@ -85,16 +84,13 @@ import com.example.presentation.ui.theme.Radius
 import com.example.presentation.ui.theme.Secondary
 import com.example.presentation.ui.theme.Spacing
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-import org.osmdroid.util.GeoPoint as OsmGeoPoint
+import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
-import org.osmdroid.tileprovider.tilesource.XYTileSource
-import com.example.presentation.BuildConfig
+import org.osmdroid.util.GeoPoint as OsmGeoPoint
+
 private const val DEFAULT_ZOOM = 16.0
 private const val MARKER_SIZE_DP = 44
 private const val GLYPH_PADDING_DP = 10
@@ -294,7 +290,6 @@ internal fun createMapView(context: Context): MapView {
         controller.setZoom(DEFAULT_ZOOM)
     }
 }
-
 
 /** Перерисовка маркеров: старые убираются, новые добавляются. */
 private fun MapView.renderMarkers(
