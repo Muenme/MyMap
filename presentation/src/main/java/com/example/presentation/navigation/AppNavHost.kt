@@ -192,7 +192,6 @@ private fun MainBottomBar(
 
 /** Переход на вкладку без накопления стека: состояние вкладки сохраняется. */
 private fun NavHostController.navigateToTab(tab: MainTab) {
-    android.util.Log.d("MyMapNav", "navigateToTab: to=${tab.route}, from=${currentDestination?.route}")
     navigate(tab.route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true

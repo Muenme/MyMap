@@ -175,7 +175,6 @@ fun RouteScreen(
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = {
-                android.util.Log.d("MyMapNav", "click, destination=$destination")
                 if (destination == null) onSelectPointClick() else onStartNavigationClick()
             },
             modifier =
