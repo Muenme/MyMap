@@ -50,4 +50,19 @@ class ValueClassesTest {
         assertNotNull(SearchText.from("а".repeat(500)))
         assertNull(SearchText.from("а".repeat(501)))
     }
+
+    @Test
+    fun `text is trimmed on both sides`() {
+        assertEquals("туалет", SearchText.from("  туалет \n")?.value)
+    }
+
+    @Test
+    fun `500 characters with spaces around are accepted after trim`() {
+        assertEquals("а".repeat(500), SearchText.from(" ${"а".repeat(500)} ")?.value)
+    }
+
+    @Test
+    fun `501 characters after trim are rejected`() {
+        assertNull(SearchText.from(" ${"а".repeat(501)} "))
+    }
 }

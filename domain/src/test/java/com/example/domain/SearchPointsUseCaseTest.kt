@@ -12,8 +12,10 @@ import com.example.domain.fake.testLocation
 import com.example.domain.model.DomainError
 import com.example.domain.model.DomainResult
 import com.example.domain.model.NearbyPoints
+import com.example.domain.model.PointAttribute
 import com.example.domain.model.PointType
 import com.example.domain.model.SearchRadius
+import com.example.domain.model.SearchText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -228,6 +230,94 @@ class SearchPointsUseCaseTest {
 
             assertEquals(PointType.TOILET, data.parsed.type)
             assertTrue(data.isFromCache)
+        }
+    }
+
+    @Test
+    fun `trims text before sending it to search repository`() {
+        runBlockingTest {
+            val search = FakeSearchRepository(DomainResult.Success(parsed(PointType.TOILET)))
+            val points = FakePointRepository(nearbyOk(emptyList()))
+            val useCase = SearchPointsUseCase(search, points)
+
+            useCase("  туалет  ", testLocation)
+
+            assertEquals(SearchText("туалет"), search.lastText)
+        }
+    }
+
+    @Test
+    fun `filters by parsed attributes`() {
+        runBlockingTest {
+            val search =
+                FakeSearchRepository(
+                    DomainResult.Success(parsed(PointType.TOILET, attributes = setOf(PointAttribute.HAS_PAPER))),
+                )
+            val points =
+                FakePointRepository(
+                    nearbyOk(
+                        listOf(
+                            point("a", PointType.TOILET, 100, setOf(PointAttribute.HAS_PAPER, PointAttribute.FREE)),
+                            point("b", PointType.TOILET, 50, setOf(PointAttribute.FREE)),
+                        ),
+                    ),
+                )
+            val useCase = SearchPointsUseCase(search, points)
+
+            val data = useCase("туалет с бумагой", testLocation).requireSuccess()
+
+            assertEquals(listOf("a"), data.points.map { it.id })
+        }
+    }
+
+    @Test
+    fun `point must have all parsed attributes`() {
+        runBlockingTest {
+            val search =
+                FakeSearchRepository(
+                    DomainResult.Success(
+                        parsed(PointType.TOILET, attributes = setOf(PointAttribute.HAS_PAPER, PointAttribute.FREE)),
+                    ),
+                )
+            val points =
+                FakePointRepository(
+                    nearbyOk(
+                        listOf(
+                            point("a", PointType.TOILET, 300, setOf(PointAttribute.HAS_PAPER, PointAttribute.FREE)),
+                            point("b", PointType.TOILET, 200, setOf(PointAttribute.HAS_PAPER)),
+                            point("c", PointType.TOILET, 100),
+                        ),
+                    ),
+                )
+            val useCase = SearchPointsUseCase(search, points)
+
+            val data = useCase("бесплатный туалет с бумагой", testLocation).requireSuccess()
+
+            assertEquals(listOf("a"), data.points.map { it.id })
+        }
+    }
+
+    @Test
+    fun `fallback ignores parsed attributes`() {
+        runBlockingTest {
+            val search =
+                FakeSearchRepository(
+                    DomainResult.Success(parsed(type = null, fallback = true, attributes = setOf(PointAttribute.HAS_PAPER))),
+                )
+            val points =
+                FakePointRepository(
+                    nearbyOk(
+                        listOf(
+                            point("a", PointType.TOILET, 300),
+                            point("b", PointType.BENCH, 100, setOf(PointAttribute.HAS_PAPER)),
+                        ),
+                    ),
+                )
+            val useCase = SearchPointsUseCase(search, points)
+
+            val data = useCase("абракадабра", testLocation).requireSuccess()
+
+            assertEquals(listOf("b", "a"), data.points.map { it.id })
         }
     }
 }

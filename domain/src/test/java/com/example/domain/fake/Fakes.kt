@@ -6,6 +6,7 @@ import com.example.domain.model.GeoPoint
 import com.example.domain.model.NearbyPoints
 import com.example.domain.model.ParsedSearch
 import com.example.domain.model.Point
+import com.example.domain.model.PointAttribute
 import com.example.domain.model.PointType
 import com.example.domain.model.SearchRadius
 import com.example.domain.model.SearchText
@@ -21,9 +22,11 @@ class FakeSearchRepository(
     var result: DomainResult<ParsedSearch>,
 ) : SearchRepository {
     var calls = 0
+    var lastText: SearchText? = null
 
     override suspend fun parse(text: SearchText): DomainResult<ParsedSearch> {
         calls++
+        lastText = text
         return result
     }
 }
@@ -65,6 +68,7 @@ fun point(
     id: String,
     type: PointType,
     distance: Int,
+    attributes: Set<PointAttribute> = emptySet(),
 ) = Point(
     id = id,
     type = type,
@@ -72,15 +76,17 @@ fun point(
     location = testLocation,
     distanceMeters = distance,
     lastVerifiedAt = null,
+    attributes = attributes,
 )
 
 fun parsed(
     type: PointType?,
     radius: SearchRadius = SearchRadius(SearchRadius.DEFAULT),
     fallback: Boolean = false,
+    attributes: Set<PointAttribute> = emptySet(),
 ) = ParsedSearch(
     type = type,
-    attributes = emptySet(),
+    attributes = attributes,
     radius = radius,
     isFallback = fallback,
     isLlmLimited = false,
