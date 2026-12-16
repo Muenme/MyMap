@@ -103,6 +103,7 @@ enum class TypeFilter(
 fun SearchScreen(
     modifier: Modifier = Modifier,
     startInEmergency: Boolean = false,
+    onBuildRouteClick: (String) -> Unit = {},
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -253,6 +254,7 @@ fun SearchScreen(
                                 iconRes = point.type.iconRes(),
                                 iconColor = point.type.color(dark),
                                 verifiedText = null,
+                                onBuildRouteClick = onBuildRouteClick,
                             )
                         }
 

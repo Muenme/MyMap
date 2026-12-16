@@ -114,6 +114,7 @@ fun MapScreen(
     locationPermission: LocationPermission,
     onEmergencyClick: () -> Unit,
     onAddPointClick: () -> Unit,
+    onBuildRouteClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MapViewModel = hiltViewModel(),
 ) {
@@ -262,6 +263,7 @@ fun MapScreen(
                     iconRes = point.type.iconRes(),
                     iconColor = point.type.color(dark),
                     verifiedText = null,
+                    onBuildRouteClick = onBuildRouteClick,
                 )
             }
             is MapSheet.Toilets -> MapBottomSheet(sheet = sheet, onDismiss = viewModel::onSheetDismiss)
