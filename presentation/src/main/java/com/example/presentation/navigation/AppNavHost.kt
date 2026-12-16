@@ -25,6 +25,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -41,18 +44,17 @@ import androidx.navigation.navArgument
 import com.example.presentation.R
 import com.example.presentation.addpoint.AddPointScreen
 import com.example.presentation.map.MapScreen
-import com.example.presentation.search.SearchScreen
-import com.example.presentation.ui.theme.LightSurfaceVariant
-import com.example.presentation.ui.theme.Radius
 import com.example.presentation.permission.rememberLocationPermission
 import com.example.presentation.profile.ProfileScreen
 import com.example.presentation.route.RouteScreen
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import com.example.presentation.search.SearchScreen
 import com.example.presentation.splash.SplashScreen
+import com.example.presentation.ui.theme.LightSurfaceVariant
+import com.example.presentation.ui.theme.Radius
+
 /** Поиск, запущенный с карты: сразу показывает ближайшие туалеты. */
 private const val SEARCH_EMERGENCY_ROUTE = "search/emergency"
+
 /** Экран «Добавить точку». Открывается с карты, нижняя панель остается. */
 private const val ADD_POINT_ROUTE = "add_point"
 
@@ -123,7 +125,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                     onBack = { navController.popBackStack() },
                     onSelectPointClick = { navController.navigateToTab(MainTab.SEARCH) },
                     onStartNavigationClick = { navController.navigateToMapFromRoute() },
-                    )
+                )
             }
             composable(MainTab.SEARCH.route) {
                 SearchScreen(

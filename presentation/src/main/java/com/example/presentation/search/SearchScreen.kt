@@ -15,14 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,7 +49,6 @@ import com.example.presentation.ui.components.PrimaryButton
 import com.example.presentation.ui.components.color
 import com.example.presentation.ui.components.iconRes
 import com.example.presentation.ui.components.labelRes
-import com.example.presentation.ui.theme.ComponentSize
 import com.example.presentation.ui.theme.Spacing
 
 /**
@@ -214,9 +210,10 @@ fun SearchScreen(
                                     text = stringResource(R.string.offline_banner),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 8.dp),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 8.dp),
                                 )
                             }
                             Text(
@@ -257,7 +254,6 @@ fun SearchScreen(
                                 onBuildRouteClick = onBuildRouteClick,
                             )
                         }
-
                     }
 
                     is SearchUiState.Error ->

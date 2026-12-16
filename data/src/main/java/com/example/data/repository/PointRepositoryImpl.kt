@@ -59,9 +59,9 @@ class PointRepositoryImpl(
                 val bySource = result.data.groupingBy { it.source }.eachCount()
                 val byType = result.data.groupingBy { it.type.name }.eachCount()
                 "ok ${result.data.size} " +
-                        "SERVER=${bySource[PointSource.SERVER] ?: 0} " +
-                        "OSM=${bySource[PointSource.OSM] ?: 0} " +
-                        "types=$byType"
+                    "SERVER=${bySource[PointSource.SERVER] ?: 0} " +
+                    "OSM=${bySource[PointSource.OSM] ?: 0} " +
+                    "types=$byType"
             }
             is DomainResult.Failure -> "fail ${result.error::class.simpleName}"
         }

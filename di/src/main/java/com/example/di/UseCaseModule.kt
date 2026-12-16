@@ -28,7 +28,5 @@ object UseCaseModule {
     ): EmergencyToiletUseCase = EmergencyToiletUseCase(locationProvider, pointRepository)
 
     @Provides
-    fun provideLoadMapPointsUseCase(
-        pointRepository: PointRepository,
-    ): LoadMapPointsUseCase = LoadMapPointsUseCase(pointRepository)
+    fun provideLoadMapPointsUseCase(pointRepository: PointRepository): LoadMapPointsUseCase = LoadMapPointsUseCase(pointRepository)
 }

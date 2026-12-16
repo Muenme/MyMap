@@ -49,13 +49,18 @@ private val RouteGreen = Color(0xFF2E7D32)
 private val RouteRed = Color(0xFFD32F2F)
 
 /** Точка на макете маршрута: старт, промежуточная, финиш. Координаты в долях области (0f..1f). */
-private data class RoutePoint(val x: Float, val y: Float, val color: Color)
-
-private val RoutePoints = listOf(
-    RoutePoint(0.00f, 1.00f, RouteGreen),
-    RoutePoint(0.56f, 0.37f, RouteBlue),
-    RoutePoint(1.00f, 0.00f, RouteRed),
+private data class RoutePoint(
+    val x: Float,
+    val y: Float,
+    val color: Color,
 )
+
+private val RoutePoints =
+    listOf(
+        RoutePoint(0.00f, 1.00f, RouteGreen),
+        RoutePoint(0.56f, 0.37f, RouteBlue),
+        RoutePoint(1.00f, 0.00f, RouteRed),
+    )
 
 /**
  * Экран «Маршрут». destination: название выбранной точки, null если точка не выбрана.
@@ -74,10 +79,11 @@ fun RouteScreen(
     var menuExpanded by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -133,11 +139,12 @@ fun RouteScreen(
 
         Spacer(Modifier.height(16.dp))
         RoutePreview(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(230.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(230.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
         )
 
         Spacer(Modifier.height(24.dp))
@@ -171,23 +178,29 @@ fun RouteScreen(
                 android.util.Log.d("MyMapNav", "click, destination=$destination")
                 if (destination == null) onSelectPointClick() else onStartNavigationClick()
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = RouteBlue),
         ) {
             Text(if (destination == null) "Выбрать точку" else "Начать навигацию")
         }
     }
 }
+
 @Composable
-private fun RouteField(label: String, value: String) {
+private fun RouteField(
+    label: String,
+    value: String,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(6.dp))
@@ -202,9 +215,10 @@ private fun RoutePreview(modifier: Modifier = Modifier) {
         val inset = 24.dp.toPx()
         val areaWidth = size.width - inset * 2
         val areaHeight = size.height - inset * 2
-        val points = RoutePoints.map {
-            Offset(inset + it.x * areaWidth, inset + it.y * areaHeight)
-        }
+        val points =
+            RoutePoints.map {
+                Offset(inset + it.x * areaWidth, inset + it.y * areaHeight)
+            }
 
         val path = Path()
         points.forEachIndexed { index, p ->

@@ -59,17 +59,19 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     var menuExpanded by remember { mutableStateOf(false) }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.md),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         // Заголовок и шестеренка, как на макете
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = Spacing.md),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -98,9 +100,10 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
             ) {
                 // 48 dp нет в Dimens.kt, оставлено литералом
                 Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    modifier =
+                        Modifier
+                            .size(48.dp)
+                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -143,9 +146,10 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Surface(
                 onClick = { menuExpanded = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ComponentSize.buttonHeight),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(ComponentSize.buttonHeight),
                 shape = RoundedCornerShape(Radius.lg),
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -193,14 +197,16 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         // Выход: красная обводка и красный текст
         OutlinedButton(
             onClick = {},
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ComponentSize.buttonHeight),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(ComponentSize.buttonHeight),
             shape = RoundedCornerShape(Radius.lg),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.colorScheme.error,
-            ),
+            colors =
+                ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
         ) {
             Text("Выйти")
         }
@@ -219,9 +225,10 @@ private fun StatCard(
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = Spacing.md, horizontal = Spacing.sm),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = Spacing.md, horizontal = Spacing.sm),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -249,9 +256,10 @@ private fun ProfilePointItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(type.color(dark), CircleShape),
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .background(type.color(dark), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

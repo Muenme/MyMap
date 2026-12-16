@@ -106,7 +106,7 @@ fun PointCard(
                 )
             }
             Spacer(modifier = Modifier.width(Spacing.md))
-            //TODO: заглушка. Заменить на отдельную карточку точки (переход на экран точки)
+            // TODO: заглушка. Заменить на отдельную карточку точки (переход на экран точки)
             Icon(
                 imageVector = Icons.Default.KeyboardArrowRight,
                 contentDescription = null,

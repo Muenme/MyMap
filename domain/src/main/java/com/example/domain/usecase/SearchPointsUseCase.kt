@@ -86,5 +86,4 @@ class SearchPointsUseCase(
 }
 
 /** Ошибки, при которых сервер недоступен и можно попробовать кеш. */
-private fun DomainError.isOffline(): Boolean =
-    this == DomainError.NoNetwork || this == DomainError.Timeout
+private fun DomainError.isOffline(): Boolean = this == DomainError.NoNetwork || this == DomainError.Timeout

@@ -79,6 +79,5 @@ object NetworkModule {
     @Singleton
     fun provideSearchRepository(api: ComfortMapApi): SearchRepository = SearchRepositoryImpl(api)
 
-
     private const val TIMEOUT_SECONDS = 15L
 }
