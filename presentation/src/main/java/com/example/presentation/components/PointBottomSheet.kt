@@ -54,6 +54,7 @@ fun PointBottomSheet(
     @DrawableRes iconRes: Int,
     iconColor: Color,
     verifiedText: String?,
+    onBuildRouteClick: (String) -> Unit = {},
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -66,7 +67,10 @@ fun PointBottomSheet(
             iconColor = iconColor,
             verifiedText = verifiedText,
             modifier = Modifier.fillMaxHeight(0.8f),
-
+            onBuildRouteClick = {
+                onDismiss()
+                onBuildRouteClick(title)
+            },
         )
     }
 }
@@ -79,6 +83,7 @@ fun PointDetailsContent(
     iconColor: Color,
     verifiedText: String?,
     modifier: Modifier = Modifier,
+    onBuildRouteClick: () -> Unit = {},
 ) {
     val accent = if (isSystemInDarkTheme()) DarkPrimary else Primary
     val isVerified = verifiedText != null
@@ -147,7 +152,7 @@ fun PointDetailsContent(
 
         // Заглушки. Обработчики подключим на следующем шаге.
         Button(
-            onClick = {},
+            onClick = onBuildRouteClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(ComponentSize.buttonHeight),
