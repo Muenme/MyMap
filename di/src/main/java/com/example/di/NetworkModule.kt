@@ -6,13 +6,11 @@ import com.example.data.auth.AuthInterceptor
 import com.example.data.auth.SessionManager
 import com.example.data.auth.TokenStorage
 import com.example.data.local.PointCache
-import com.example.data.location.FixedLocationProvider
 import com.example.data.remote.ComfortMapApi
 import com.example.data.remote.RequestLogInterceptor
 import com.example.data.remote.SupabaseAuthApi
 import com.example.data.repository.PointRepositoryImpl
 import com.example.data.repository.SearchRepositoryImpl
-import com.example.domain.repository.LocationProvider
 import com.example.domain.repository.PointRepository
 import com.example.domain.repository.SearchRepository
 import dagger.Module
@@ -81,9 +79,6 @@ object NetworkModule {
     @Singleton
     fun provideSearchRepository(api: ComfortMapApi): SearchRepository = SearchRepositoryImpl(api)
 
-    @Provides
-    @Singleton
-    fun provideLocationProvider(): LocationProvider = FixedLocationProvider()
 
     private const val TIMEOUT_SECONDS = 15L
 }

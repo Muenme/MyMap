@@ -35,9 +35,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.presentation.R
+import com.example.presentation.map.MapScreen
 import com.example.presentation.search.SearchScreen
 import com.example.presentation.ui.theme.LightSurfaceVariant
 import com.example.presentation.ui.theme.Radius
+import com.example.presentation.permission.rememberLocationPermission
+
+/** Поиск, запущенный с карты: сразу показывает ближайшие туалеты. */
+private const val SEARCH_EMERGENCY_ROUTE = "search/emergency"
 
 /** Вкладки нижней навигации в порядке из макета. */
 enum class MainTab(
@@ -52,33 +57,40 @@ enum class MainTab(
     PROFILE("profile", R.string.tab_profile, Icons.Filled.Person, Icons.Outlined.Person),
 }
 
-/** Граф навигации с нижней панелью. Пока все вкладки открывают экран поиска. */
+/** Граф навигации с нижней панелью. Стартовая вкладка: «Карта». Разрешение на геопозицию запрашивается здесь, при старте. */
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
+    // Для подсветки вкладки берем часть маршрута до «/»: «search/emergency» подсвечивает «Поиск».
+    val currentTab = backStackEntry?.destination?.route?.substringBefore('/')
+    val locationPermission = rememberLocationPermission(requestOnStart = true)
 
     Scaffold(
         modifier = modifier,
         bottomBar = {
             MainBottomBar(
-                currentRoute = currentRoute,
+                currentRoute = currentTab,
                 onTabSelected = { tab -> navController.navigateToTab(tab) },
             )
         },
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = MainTab.SEARCH.route,
+            startDestination = MainTab.MAP.route,
             modifier = Modifier.padding(padding),
         ) {
-            // Заглушка: каждая вкладка пока открывает экран поиска.
-            MainTab.entries.forEach { tab ->
-                composable(tab.route) {
-                    SearchScreen()
-                }
+            composable(MainTab.MAP.route) {
+                MapScreen(
+                    locationPermission = locationPermission,
+                    onEmergencyClick = { navController.navigate(SEARCH_EMERGENCY_ROUTE) },
+                )
             }
+            composable(MainTab.SEARCH.route) { SearchScreen() }
+            composable(SEARCH_EMERGENCY_ROUTE) { SearchScreen(startInEmergency = true) }
+            // Заглушки: «Маршрут» и «Профиль» пока открывают экран поиска.
+            composable(MainTab.ROUTE.route) { SearchScreen() }
+            composable(MainTab.PROFILE.route) { SearchScreen() }
         }
     }
 }

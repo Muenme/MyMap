@@ -4,6 +4,7 @@ import com.example.domain.repository.LocationProvider
 import com.example.domain.repository.PointRepository
 import com.example.domain.repository.SearchRepository
 import com.example.domain.usecase.EmergencyToiletUseCase
+import com.example.domain.usecase.LoadMapPointsUseCase
 import com.example.domain.usecase.SearchPointsUseCase
 import dagger.Module
 import dagger.Provides
@@ -25,4 +26,9 @@ object UseCaseModule {
         locationProvider: LocationProvider,
         pointRepository: PointRepository,
     ): EmergencyToiletUseCase = EmergencyToiletUseCase(locationProvider, pointRepository)
+
+    @Provides
+    fun provideLoadMapPointsUseCase(
+        pointRepository: PointRepository,
+    ): LoadMapPointsUseCase = LoadMapPointsUseCase(pointRepository)
 }

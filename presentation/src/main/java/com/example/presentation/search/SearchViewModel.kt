@@ -33,13 +33,16 @@ class SearchViewModel
 
         fun search(rawText: String) {
             if (SearchText.from(rawText) == null) {
+                job?.cancel()
                 _uiState.value = SearchUiState.Idle
                 return
             }
             launchRequest(Request.Text(rawText))
         }
 
-        fun emergency() {
+        /** Вход из карты по кнопке «Хочу в туалет». Загружает ближайшие туалеты один раз на вход на экран. */
+        fun startEmergency() {
+            if (_uiState.value != SearchUiState.Idle) return
             launchRequest(Request.Emergency)
         }
 
