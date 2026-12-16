@@ -1,6 +1,7 @@
 package com.example.presentation.navigation
 
 import android.net.Uri
+import android.window.SplashScreen
 import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
@@ -46,7 +47,10 @@ import com.example.presentation.ui.theme.Radius
 import com.example.presentation.permission.rememberLocationPermission
 import com.example.presentation.profile.ProfileScreen
 import com.example.presentation.route.RouteScreen
-
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.example.presentation.splash.SplashScreen
 /** Поиск, запущенный с карты: сразу показывает ближайшие туалеты. */
 private const val SEARCH_EMERGENCY_ROUTE = "search/emergency"
 /** Экран «Добавить точку». Открывается с карты, нижняя панель остается. */
@@ -82,7 +86,12 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     // На экране «Добавить точку» подсвечивается «Карта», как на макете.
     val currentTab = if (route == ADD_POINT_ROUTE) MainTab.MAP.route else route?.substringBefore('/')
     val locationPermission = rememberLocationPermission(requestOnStart = true)
-
+    // Заставка показывается один раз. rememberSaveable не дает ей повториться при повороте экрана.
+    var splashDone by rememberSaveable { mutableStateOf(false) }
+    if (!splashDone) {
+        SplashScreen(onFinished = { splashDone = true })
+        return
+    }
     Scaffold(
         modifier = modifier,
         bottomBar = {
