@@ -40,7 +40,7 @@ class LoadMapPointsUseCaseTest {
 
             useCase(location)
 
-            assertEquals(SearchRadius(SearchRadius.DEFAULT), repository.lastRadius)
+            assertEquals(SearchRadius(5000), repository.lastRadius)
         }
     }
 
