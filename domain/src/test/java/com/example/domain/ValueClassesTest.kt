@@ -12,6 +12,18 @@ class ValueClassesTest {
         assertEquals(5000, SearchRadius(5000).meters)
     }
 
+    @Test
+    fun `radius constants match spec`() {
+        assertEquals(100, SearchRadius.MIN)
+        assertEquals(5000, SearchRadius.MAX)
+        assertEquals(500, SearchRadius.DEFAULT)
+    }
+
+    @Test
+    fun `default radius is valid`() {
+        assertEquals(500, SearchRadius(SearchRadius.DEFAULT).meters)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `radius rejects value below minimum`() {
         SearchRadius(99)
@@ -26,6 +38,11 @@ class ValueClassesTest {
     fun `text rejects empty and blank input`() {
         assertNull(SearchText.from(""))
         assertNull(SearchText.from("   "))
+    }
+
+    @Test
+    fun `text accepts short input`() {
+        assertNotNull(SearchText.from("туалет"))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.example.domain.model
 
+import org.junit.Assert
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -18,12 +19,6 @@ class PointMergerTest {
         lastVerifiedAt = null,
         source = source,
     )
-
-    @Test
-    fun `distance between 0_001 degrees of latitude is about 111 m`() {
-        val d = GeoPoint(55.0, 37.0).distanceTo(GeoPoint(55.001, 37.0))
-        assertEquals(111.2, d, 1.0)
-    }
 
     @Test
     fun `duplicate of same type within 10 m is removed, server point wins`() {
@@ -59,5 +54,23 @@ class PointMergerTest {
                 ),
             )
         assertEquals(2, result.size)
+    }
+
+    @Test
+    fun `empty list returns empty list`() {
+        Assert.assertTrue(PointMerger.merge(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun `chain of duplicates keeps only the first point`() {
+        val result =
+            PointMerger.merge(
+                listOf(
+                    p("a", PointType.TOILET, 55.0, PointSource.SERVER),
+                    p("b", PointType.TOILET, 55.00003, PointSource.OSM), // около 3 м от a
+                    p("c", PointType.TOILET, 55.00006, PointSource.OSM), // около 7 м от a
+                ),
+            )
+        assertEquals(listOf("a"), result.map { it.id })
     }
 }

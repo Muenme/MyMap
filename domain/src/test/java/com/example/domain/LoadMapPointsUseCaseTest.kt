@@ -1,44 +1,44 @@
 package com.example.domain.usecase
 
+import com.example.domain.fake.FakePointRepository
+import com.example.domain.fake.nearbyOk
+import com.example.domain.fake.point
+import com.example.domain.fake.requireFailure
+import com.example.domain.fake.requireSuccess
+import com.example.domain.fake.runBlockingTest
+import com.example.domain.fake.testLocation
 import com.example.domain.model.DomainError
 import com.example.domain.model.DomainResult
-import com.example.domain.model.GeoPoint
 import com.example.domain.model.NearbyPoints
-import com.example.domain.model.Point
 import com.example.domain.model.PointType
 import com.example.domain.model.SearchRadius
-import com.example.domain.repository.PointRepository
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LoadMapPointsUseCaseTest {
-    private val location = GeoPoint(lat = 56.327155, lng = 44.006319)
-
     @Test
     fun `passes location and radius to repository`() {
-        runBlocking {
-            val repository = FakePointRepository(emptyResponse())
+        runBlockingTest {
+            val repository = FakePointRepository(nearbyOk(emptyList()))
             val useCase = LoadMapPointsUseCase(repository)
             val radius = SearchRadius(1000)
 
-            useCase(location, radius)
+            useCase(testLocation, radius)
 
             assertEquals(1, repository.calls)
-            assertSame(location, repository.lastLocation)
+            assertEquals(testLocation, repository.lastLocation)
             assertEquals(radius, repository.lastRadius)
         }
     }
 
     @Test
-    fun `uses default radius when none is passed`() {
-        runBlocking {
-            val repository = FakePointRepository(emptyResponse())
+    fun `uses default radius 5000 when none is passed`() {
+        runBlockingTest {
+            val repository = FakePointRepository(nearbyOk(emptyList()))
             val useCase = LoadMapPointsUseCase(repository)
 
-            useCase(location)
+            useCase(testLocation)
 
             assertEquals(SearchRadius(5000), repository.lastRadius)
         }
@@ -46,15 +46,12 @@ class LoadMapPointsUseCaseTest {
 
     @Test
     fun `returns repository points and cache flag as is`() {
-        runBlocking {
-            val points = listOf(point("node/1", PointType.TOILET), point("way/2", PointType.BENCH))
-            val repository =
-                FakePointRepository(
-                    DomainResult.Success(NearbyPoints(points, isFromCache = true)),
-                )
+        runBlockingTest {
+            val points = listOf(point("node/1", PointType.TOILET, 100), point("way/2", PointType.BENCH, 200))
+            val repository = FakePointRepository(DomainResult.Success(NearbyPoints(points, isFromCache = true)))
             val useCase = LoadMapPointsUseCase(repository)
 
-            val result = useCase(location).requireSuccess()
+            val result = useCase(testLocation).requireSuccess()
 
             assertEquals(points, result.points)
             assertTrue(result.isFromCache)
@@ -63,92 +60,56 @@ class LoadMapPointsUseCaseTest {
 
     @Test
     fun `keeps all point types without filtering`() {
-        runBlocking {
+        runBlockingTest {
             val points =
                 listOf(
-                    point("node/1", PointType.TOILET),
-                    point("node/2", PointType.BENCH),
-                    point("node/3", PointType.RAMP),
+                    point("node/1", PointType.TOILET, 100),
+                    point("node/2", PointType.BENCH, 200),
+                    point("node/3", PointType.RAMP, 300),
                 )
-            val repository =
-                FakePointRepository(
-                    DomainResult.Success(NearbyPoints(points, isFromCache = false)),
-                )
+            val repository = FakePointRepository(DomainResult.Success(NearbyPoints(points, isFromCache = false)))
             val useCase = LoadMapPointsUseCase(repository)
 
-            val result = useCase(location).requireSuccess()
+            val result = useCase(testLocation).requireSuccess()
 
-            assertEquals(3, result.points.size)
+            assertEquals(listOf(PointType.TOILET, PointType.BENCH, PointType.RAMP), result.points.map { it.type })
         }
     }
 
     @Test
     fun `returns empty success when nothing is nearby`() {
-        runBlocking {
-            val repository = FakePointRepository(emptyResponse())
+        runBlockingTest {
+            val repository = FakePointRepository(nearbyOk(emptyList()))
             val useCase = LoadMapPointsUseCase(repository)
 
-            val result = useCase(location).requireSuccess()
+            val result = useCase(testLocation).requireSuccess()
 
             assertTrue(result.points.isEmpty())
         }
     }
 
     @Test
-    fun `returns repository failure as is`() {
-        runBlocking {
+    fun `returns network failure as is`() {
+        runBlockingTest {
             val repository = FakePointRepository(DomainResult.Failure(DomainError.NoNetwork))
             val useCase = LoadMapPointsUseCase(repository)
 
-            val error = useCase(location).requireFailure()
+            val error = useCase(testLocation).requireFailure()
 
             assertEquals(DomainError.NoNetwork, error)
         }
     }
 
-    private fun emptyResponse(): DomainResult<NearbyPoints> = DomainResult.Success(NearbyPoints(emptyList(), isFromCache = false))
+    @Test
+    fun `returns server failure as is`() {
+        runBlockingTest {
+            val serverError = DomainError.Server(httpCode = 500, requestId = null)
+            val repository = FakePointRepository(DomainResult.Failure(serverError))
+            val useCase = LoadMapPointsUseCase(repository)
 
-    private fun point(
-        id: String,
-        type: PointType,
-    ): Point =
-        Point(
-            id = id,
-            type = type,
-            name = "Точка $id",
-            location = location,
-            distanceMeters = 100,
-            lastVerifiedAt = null,
-        )
+            val error = useCase(testLocation).requireFailure()
 
-    private fun <T> DomainResult<T>.requireSuccess(): T =
-        when (this) {
-            is DomainResult.Success -> data
-            is DomainResult.Failure -> throw AssertionError("Ожидался Success, пришел Failure: $error")
-        }
-
-    private fun <T> DomainResult<T>.requireFailure(): DomainError =
-        when (this) {
-            is DomainResult.Failure -> error
-            is DomainResult.Success -> throw AssertionError("Ожидался Failure, пришел Success")
-        }
-
-    /** Фейковый репозиторий: запоминает аргументы и возвращает заданный ответ. */
-    private class FakePointRepository(
-        private val response: DomainResult<NearbyPoints>,
-    ) : PointRepository {
-        var calls = 0
-        var lastLocation: GeoPoint? = null
-        var lastRadius: SearchRadius? = null
-
-        override suspend fun nearby(
-            location: GeoPoint,
-            radius: SearchRadius,
-        ): DomainResult<NearbyPoints> {
-            calls++
-            lastLocation = location
-            lastRadius = radius
-            return response
+            assertEquals(serverError, error)
         }
     }
 }
